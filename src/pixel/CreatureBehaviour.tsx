@@ -32,6 +32,12 @@ export default function CreatureBehaviour({id,name,index,selected,toy,effect,onP
  },[effect?.seq]);
  const following=!!toy&&!reaction;
  const status=reaction==='feed'?'Snack time!':reaction?'Enjoying your company':mood==='rest'?'Resting peacefully':mood==='curious'?'Feeling curious':mood==='happy'?'Feeling happy':personalities[id].activity;
- const style={'--rest-left':(5+index*30)+'%',top:Math.min(76,species[id].depth*100+index*3)+'%',animationDuration:(1800/species[id].speed+5)+'s',animationDelay:-index*3+'s',...(position?{left:position.left,top:position.top,'--feed-facing':facing}:following&&toy?{left:'clamp(0px, calc('+toy.x+'% - 65px), calc(100% - min(144px,34%)))',top:toy.y+'%','--feed-facing':1}: {})} as CSSProperties;
+ const style:CSSProperties & {'--rest-left':string;'--feed-facing'?:number}={
+  '--rest-left':(5+index*30)+'%',
+  top:position?position.top:following&&toy?toy.y+'%':Math.min(76,species[id].depth*100+index*3)+'%',
+  animationDuration:(1800/species[id].speed+5)+'s',
+  animationDelay:-index*3+'s',
+  ...(position?{left:position.left,'--feed-facing':facing}:following&&toy?{left:'clamp(0px, calc('+toy.x+'% - 65px), calc(100% - min(144px,34%)))','--feed-facing':1}:{})
+ };
  return <>{food&&<span key={effect?.seq} className={"creature-food food-"+food} style={{"--mouth-x":target.left+"px","--mouth-y":target.top+"px"} as CSSProperties} aria-hidden="true"><i/></span>}<div ref={host} data-creature={id} className={'swimmer swimmer-'+id+' mood-'+mood+(position?' approaching':following?' toy-follow':'')} style={style}><button className={'sprite-button '+(selected?'chosen':'')} aria-label={'Pet '+name+' — '+status} onClick={onPet}><AnimatedCreature id={id} action={reaction==='feed'?undefined:reaction} biting={food==='bite'} sequence={effect?.seq} resting={mood==='rest'&&!reaction}/>{reaction&&(reaction!=='feed'||(!food))?<span key={effect?.seq} className="pixel-effect">{({feed:'✦',pet:'♥',clean:'✧',play:'○'})[reaction]}</span>:mood==='rest'?<span className="mood-symbol">z z</span>:mood==='curious'?<span className="mood-symbol">?</span>:mood==='happy'?<span className="mood-symbol">♥</span>:null}</button>{selected&&<small className="creature-status">{status}</small>}</div></>;
 }
