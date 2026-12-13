@@ -26,8 +26,8 @@ function frame(id:SpeciesId,phase:number):string{
 }
 const cache=new Map<SpeciesId,string[]>();
 export function animationFrames(id:SpeciesId):string[]{let frames=cache.get(id);if(!frames){frames=[0,1,2,3].map(p=>frame(id,p));cache.set(id,frames);}return frames;}
-export default function AnimatedCreature({id,action,sequence}:{id:SpeciesId;action?:Care;sequence?:number}){
+export default function AnimatedCreature({id,action,sequence,resting=false}:{id:SpeciesId;action?:Care;sequence?:number;resting?:boolean}){
  const [phase,setPhase]=useState(0);
- useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)');let timer:number|undefined;function sync(){if(timer!==undefined)window.clearInterval(timer);timer=undefined;setPhase(0);if(!media.matches)timer=window.setInterval(()=>setPhase(p=>(p+1)%4),timing[id]);}sync();media.addEventListener('change',sync);return()=>{if(timer!==undefined)window.clearInterval(timer);media.removeEventListener('change',sync);};},[id]);
+ useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)');let timer:number|undefined;function sync(){if(timer!==undefined)window.clearInterval(timer);timer=undefined;setPhase(0);if(!media.matches&&!resting)timer=window.setInterval(()=>setPhase(p=>(p+1)%4),timing[id]);}sync();media.addEventListener('change',sync);return()=>{if(timer!==undefined)window.clearInterval(timer);media.removeEventListener('change',sync);};},[id,resting]);
  return <span className={'creature-motion motion-'+id}><span key={sequence??0} className={'creature-reaction '+(action?'react-'+action:'')}><img src={animationFrames(id)[phase]} alt="" draggable={false}/></span></span>;
 }
