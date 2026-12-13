@@ -1,4 +1,5 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useState,type CSSProperties} from 'react';
+import AnimatedCreature from './pixel/AnimatedCreature';
 import {advance,care,newCreature,type Creature,type Care} from './engine/creature';
 import {habitats,species,speciesIds,type Habitat,type SpeciesId} from './engine/species';
 import {pixelSprite} from './pixel/sprites';
@@ -32,7 +33,7 @@ export default function App(){
  <div className="pixel-sand" style={{backgroundColor:habitats[habitat].sand}}/>
  {Array.from({length:8},(_,i)=><i key={i} className="pixel-bubble" style={{left:(i*13+3)+'%',animationDelay:-i*1.1+'s'}}/>)}
  {Array.from({length:5},(_,i)=><i key={i} className="pixel-plant" style={{left:(i*22+4)+'%',height:(35+i%3*17)+'px'}}/>)}
- {visible.map((id,i)=><div key={id} className="swimmer" style={{top:Math.min(76,species[id].depth*100+i*3)+'%',animationDuration:(1800/species[id].speed+5)+'s',animationDelay:-i*3+'s'}}><button className={'sprite-button '+(selected===id?'chosen':'')} aria-label={'Pet '+collection[id]!.name} onClick={()=>interact('pet',id)}><img src={pixelSprite(id)} alt=""/>{effect?.id===id&&<span key={effect.seq} className="pixel-effect">{({feed:'✦',pet:'♥',clean:'✧',play:'○'})[effect.action]}</span>}</button></div>)}
+ {visible.map((id,i)=><div key={id} className={'swimmer swimmer-'+id} style={{'--rest-left':(5+i*30)+'%',top:Math.min(76,species[id].depth*100+i*3)+'%',animationDuration:(1800/species[id].speed+5)+'s',animationDelay:-i*3+'s'} as CSSProperties}><button className={'sprite-button '+(selected===id?'chosen':'')} aria-label={'Pet '+collection[id]!.name} onClick={()=>interact('pet',id)}><AnimatedCreature id={id} action={effect?.id===id?effect.action:undefined} sequence={effect?.id===id?effect.seq:undefined}/>{effect?.id===id&&<span key={effect.seq} className="pixel-effect">{({feed:'✦',pet:'♥',clean:'✧',play:'○'})[effect.action]}</span>}</button></div>)}
  {!visible.length&&<p className="empty-tank">A peaceful home for a new friend.</p>}
  {discovery&&<div className="discovery"><img src={pixelSprite(discovery)} alt=""/><p>A new friend! {species[discovery].name}</p><button onClick={()=>adopt(discovery)}>Adopt</button><button onClick={()=>setDiscovery(null)}>Later</button></div>}
  </div>
