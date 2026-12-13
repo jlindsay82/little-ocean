@@ -27,6 +27,7 @@ function frame(id:SpeciesId,phase:number):string{
 const cache=new Map<SpeciesId,string[]>();
 export function animationFrames(id:SpeciesId):string[]{let frames=cache.get(id);if(!frames){frames=[0,1,2,3].map(p=>frame(id,p));cache.set(id,frames);}return frames;}
 const mouth:Record<SpeciesId,[number,number]>={finn:[.70,.60],bubbles:[.50,.59],shelly:[.79,.47],inky:[.50,.50],jelly:[.51,.36],sunny:[.43,.43],cherry:[.36,.55]};
+export function mouthAnchor(id:SpeciesId):[number,number]{const svg=decodeURIComponent(animationFrames(id)[0].split(',')[1]);const m=svg.match(/viewBox="-2 -2 (\d+) (\d+)"/);if(!m)return mouth[id];const w=Number(m[1]),h=Number(m[2]),[u,v]=mouth[id];return [(Math.round((w-4)*u)+2.5)/w,(Math.round((h-4)*v)+3)/h];}
 const bites=new Map<SpeciesId,string>();
 function biteFrame(id:SpeciesId):string{const old=bites.get(id);if(old)return old;const uri=animationFrames(id)[0],svg=decodeURIComponent(uri.slice(uri.indexOf(',')+1)),m=svg.match(/viewBox="-2 -2 (\d+) (\d+)"/);if(!m)return uri;const [u,v]=mouth[id],x=Math.round((Number(m[1])-4)*u),y=Math.round((Number(m[2])-4)*v);const patch='<path d="M'+(x-1)+' '+(y-1)+'h3v1h1v2h-1v1h-3v-1h-1v-2h1z" fill="#29162e"/><rect x="'+x+'" y="'+(y+1)+'" width="2" height="1" fill="#f88ba6"/>';const result='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('</svg>',patch+'</svg>'));bites.set(id,result);return result;}
 export default function AnimatedCreature({id,action,sequence,resting=false,biting=false}:{id:SpeciesId;action?:Care;sequence?:number;resting?:boolean;biting?:boolean}){
