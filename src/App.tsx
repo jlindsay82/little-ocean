@@ -17,6 +17,7 @@ function load():Collection{
 }
 export default function App(){
  const [audio,setAudio]=useState(()=>{try{const a=JSON.parse(localStorage.getItem('little-ocean-audio')||'null');if(a&&typeof a.enabled==='boolean'&&Number.isFinite(a.music)&&Number.isFinite(a.fx))return {enabled:a.enabled,music:Math.max(0,Math.min(1,a.music)),fx:Math.max(0,Math.min(1,a.fx))};}catch{}return {enabled:true,music:.25,fx:.45};});
+ const [resetVersion,setResetVersion]=useState(0);
  const [game,setGame]=useState<Game|null>(null);
  const [chase,setChase]=useState<{id:string;point:ToyPoint}|null>(null);
  const [toy,setToy]=useState<ToyPoint>({x:50,y:50});
@@ -35,6 +36,15 @@ export default function App(){
  const visible=speciesIds.filter(id=>collection[id]&&species[id].habitat===habitat);
  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(collection));setSaveError(false)}catch{setSaveError(true)}},[collection]);
  useEffect(()=>{const timer=setInterval(()=>setCollection(prev=>Object.fromEntries(Object.entries(prev).map(([id,c])=>[id,advance(c,Date.now())]))),60000);return()=>clearInterval(timer)},[]);
+ function resetGame(){
+  if(!window.confirm('Reset Little Ocean? All discovered friends, names, friendship, creature progress and sound settings will be erased. This cannot be undone.'))return;
+  try{localStorage.removeItem('little-ocean-v1');localStorage.removeItem(KEY);localStorage.removeItem('little-ocean-audio');}
+  catch{setMessage('Could not clear saved data. Please check browser storage permissions.');return;}
+  setGame(null);setChase(null);setToy({x:50,y:50});setDiscovery(null);setEffect(null);
+  setCollection({finn:newCreature()});setHabitat('reef');setSelected('finn');
+  setAudio({enabled:true,music:.25,fx:.45});setResetVersion(v=>v+1);
+  setMessage('A fresh start! Welcome to your little ocean.');
+ }
  function chooseHabitat(h:Habitat){playSound('switch');setGame(null);setHabitat(h);setDiscovery(null);const first=speciesIds.find(id=>collection[id]&&species[id].habitat===h);if(first)setSelected(first);setMessage(habitats[h].name);}
  function interact(action:Care,id=selected){if(!collection[id])return;playSound(action);setSelected(id);setCollection(prev=>({...prev,[id]:care(prev[id]!,action)}));setEffect(prev=>({action,id,seq:(prev?.seq??0)+1}));setMessage(({feed:'Yummy!',pet:'Feeling loved!',clean:'Sparkling clean!',play:'That was fun!'})[action]);}
  function adopt(id:SpeciesId,name=species[id].name){playSound('adopt');setCollection(prev=>prev[id]?prev:{...prev,[id]:{...newCreature(),id,name}});setHabitat(species[id].habitat);setSelected(id);setDiscovery(null);setMessage('Welcome, '+name+'!');}
@@ -42,7 +52,7 @@ export default function App(){
  return <main className="pixel" onPointerDownCapture={()=>{if(audio.enabled)unlockAudio()}} onKeyDownCapture={()=>{if(audio.enabled)unlockAudio()}}><header><h1>LITTLE OCEAN</h1><p>A little ocean of kindness</p></header>
  <details className="audio-settings"><summary>Sound settings</summary><button aria-pressed={audio.enabled} onClick={()=>{if(!audio.enabled)unlockAudio();setAudio(a=>({...a,enabled:!a.enabled}))}}>{audio.enabled?'Sound on':'Sound off'}</button><label> Music <input type="range" min="0" max="1" step=".05" value={audio.music} onChange={e=>setAudio(a=>({...a,music:Number(e.target.value)}))}/></label><label> Effects <input type="range" min="0" max="1" step=".05" value={audio.fx} onChange={e=>setAudio(a=>({...a,fx:Number(e.target.value)}))}/></label></details>
  <nav className="habitats" aria-label="Habitats">{(Object.keys(habitats) as Habitat[]).map(h=><button key={h} aria-pressed={habitat===h} onClick={()=>chooseHabitat(h)}>{habitats[h].name}</button>)}</nav>
- <div className={'pixel-tank '+habitat} style={{backgroundColor:habitats[habitat].color}}>
+ <div key={resetVersion} className={'pixel-tank '+habitat} style={{backgroundColor:habitats[habitat].color}}>
  <HabitatScene habitat={habitat}/>
  {visible.map((id,i)=><CreatureBehaviour key={id} id={id} name={collection[id]!.name} index={i} selected={selected===id} toy={game==='toy'&&selected===id?toy:game==='bubbles'&&chase?.id===id?chase.point:undefined} effect={effect?.id===id?effect:undefined} onPet={()=>interact('pet',id)}/>)}
  {game&&!discovery&&<Playtime key={game} game={game} players={visible} onChase={(id,point)=>setChase({id,point})} toy={toy} onToy={setToy} onReward={()=>{playSound('play');setCollection(prev=>prev[selected]?{...prev,[selected]:care(prev[selected]!,'play')}:prev);setMessage('Lovely playtime!')}} onClose={()=>setGame(null)}/>}
@@ -55,5 +65,5 @@ export default function App(){
  <div className="actions">{(['feed','pet','clean','play'] as const).map(a=><button key={a} onClick={()=>{setGame(null);interact(a)}}>{a}</button>)}</div><div className="actions"><button onClick={()=>{setDiscovery(null);setChase(null);setGame('bubbles')}}>Bubble Pop</button><button onClick={()=>{setDiscovery(null);setGame('toy')}}>Follow the Toy</button></div></>}
  <h2>Friends · {Object.keys(collection).length}/7</h2><div className="collection">{speciesIds.map(id=><button key={id} disabled={!collection[id]} aria-label={collection[id]?.name??'Undiscovered friend'} onClick={()=>{setGame(null);setHabitat(species[id].habitat);setSelected(id);setDiscovery(null)}}>{collection[id]?<img src={pixelSprite(id)} alt=""/>:<span>?</span>}<small>{collection[id]?.name??'???'}</small></button>)}</div>
  {next&&<button className="discover" onClick={()=>{setGame(null);setHabitat(species[next].habitat);setDiscovery(next)}}>Discover a new friend</button>}
- {saveError&&<p role="alert">Progress could not be saved.</p>}<small>Your ocean friends are always safe.</small></section></main>;
+ {saveError&&<p role="alert">Progress could not be saved.</p>}<small>Your ocean friends are always safe.</small><details className="game-settings"><summary>Game settings</summary><p>Start again with Finn. This permanently clears your saved progress and preferences on this device.</p><button type="button" className="reset-game" onClick={resetGame}>Reset Game</button></details></section></main>;
 }
