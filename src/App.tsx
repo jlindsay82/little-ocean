@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import HabitatScene from './pixel/HabitatScene';
 import CreatureBehaviour from './pixel/CreatureBehaviour';
 import {advance,care,newCreature,type Creature,type Care} from './engine/creature';
 import {habitats,species,speciesIds,type Habitat,type SpeciesId} from './engine/species';
@@ -30,9 +31,7 @@ export default function App(){
  return <main className="pixel"><header><h1>LITTLE OCEAN</h1><p>A little ocean of kindness</p></header>
  <nav className="habitats" aria-label="Habitats">{(Object.keys(habitats) as Habitat[]).map(h=><button key={h} aria-pressed={habitat===h} onClick={()=>chooseHabitat(h)}>{habitats[h].name}</button>)}</nav>
  <div className={'pixel-tank '+habitat} style={{backgroundColor:habitats[habitat].color}}>
- <div className="pixel-sand" style={{backgroundColor:habitats[habitat].sand}}/>
- {Array.from({length:8},(_,i)=><i key={i} className="pixel-bubble" style={{left:(i*13+3)+'%',animationDelay:-i*1.1+'s'}}/>)}
- {Array.from({length:5},(_,i)=><i key={i} className="pixel-plant" style={{left:(i*22+4)+'%',height:(35+i%3*17)+'px'}}/>)}
+ <HabitatScene habitat={habitat}/>
  {visible.map((id,i)=><CreatureBehaviour key={id} id={id} name={collection[id]!.name} index={i} selected={selected===id} effect={effect?.id===id?effect:undefined} onPet={()=>interact('pet',id)}/>)}
  {!visible.length&&<p className="empty-tank">A peaceful home for a new friend.</p>}
  {discovery&&<div className="discovery"><img src={pixelSprite(discovery)} alt=""/><p>A new friend! {species[discovery].name}</p><button onClick={()=>adopt(discovery)}>Adopt</button><button onClick={()=>setDiscovery(null)}>Later</button></div>}
