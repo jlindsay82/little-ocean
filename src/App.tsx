@@ -18,6 +18,7 @@ function load():Collection{
 export default function App(){
  const [audio,setAudio]=useState(()=>{try{const a=JSON.parse(localStorage.getItem('little-ocean-audio')||'null');if(a&&typeof a.enabled==='boolean'&&Number.isFinite(a.music)&&Number.isFinite(a.fx))return {enabled:a.enabled,music:Math.max(0,Math.min(1,a.music)),fx:Math.max(0,Math.min(1,a.fx))};}catch{}return {enabled:true,music:.25,fx:.45};});
  const [game,setGame]=useState<Game|null>(null);
+ const [chase,setChase]=useState<{id:string;point:ToyPoint}|null>(null);
  const [toy,setToy]=useState<ToyPoint>({x:50,y:50});
  const [collection,setCollection]=useState(load);
  const [habitat,setHabitat]=useState<Habitat>('reef');
@@ -43,15 +44,15 @@ export default function App(){
  <nav className="habitats" aria-label="Habitats">{(Object.keys(habitats) as Habitat[]).map(h=><button key={h} aria-pressed={habitat===h} onClick={()=>chooseHabitat(h)}>{habitats[h].name}</button>)}</nav>
  <div className={'pixel-tank '+habitat} style={{backgroundColor:habitats[habitat].color}}>
  <HabitatScene habitat={habitat}/>
- {visible.map((id,i)=><CreatureBehaviour key={id} id={id} name={collection[id]!.name} index={i} selected={selected===id} toy={game==='toy'&&selected===id?toy:undefined} effect={effect?.id===id?effect:undefined} onPet={()=>interact('pet',id)}/>)}
- {game&&!discovery&&<Playtime key={game} game={game} toy={toy} onToy={setToy} onReward={()=>{playSound('play');setCollection(prev=>prev[selected]?{...prev,[selected]:care(prev[selected]!,'play')}:prev);setMessage('Lovely playtime!')}} onClose={()=>setGame(null)}/>}
+ {visible.map((id,i)=><CreatureBehaviour key={id} id={id} name={collection[id]!.name} index={i} selected={selected===id} toy={game==='toy'&&selected===id?toy:game==='bubbles'&&chase?.id===id?chase.point:undefined} effect={effect?.id===id?effect:undefined} onPet={()=>interact('pet',id)}/>)}
+ {game&&!discovery&&<Playtime key={game} game={game} players={visible} onChase={(id,point)=>setChase({id,point})} toy={toy} onToy={setToy} onReward={()=>{playSound('play');setCollection(prev=>prev[selected]?{...prev,[selected]:care(prev[selected]!,'play')}:prev);setMessage('Lovely playtime!')}} onClose={()=>setGame(null)}/>}
  {!visible.length&&<p className="empty-tank">A peaceful home for a new friend.</p>}
  {discovery&&<Discovery key={discovery} id={discovery} onAdopt={name=>adopt(discovery,name)} onClose={()=>setDiscovery(null)}/>}
  </div>
  <section className="panel"><p role="status">{message}</p>
  {creature&&species[selected].habitat===habitat&&<><div className="summary"><h2>{creature.name} · {species[selected].label}</h2><span>★ {creature.friendship}</span></div><label>Name <input maxLength={24} value={creature.name} onChange={e=>{const name=e.target.value;setCollection(prev=>({...prev,[selected]:{...prev[selected]!,name}}))}}/></label>
  {(['health','nutrition','happiness'] as const).map(key=><div className="stat" key={key}><label htmlFor={key}>{key}</label><progress id={key} max={100} value={creature[key]}/><span>{Math.round(creature[key])}%</span></div>)}
- <div className="actions">{(['feed','pet','clean','play'] as const).map(a=><button key={a} onClick={()=>{setGame(null);interact(a)}}>{a}</button>)}</div><div className="actions"><button onClick={()=>{setDiscovery(null);setGame('bubbles')}}>Bubble Pop</button><button onClick={()=>{setDiscovery(null);setGame('toy')}}>Follow the Toy</button></div></>}
+ <div className="actions">{(['feed','pet','clean','play'] as const).map(a=><button key={a} onClick={()=>{setGame(null);interact(a)}}>{a}</button>)}</div><div className="actions"><button onClick={()=>{setDiscovery(null);setChase(null);setGame('bubbles')}}>Bubble Pop</button><button onClick={()=>{setDiscovery(null);setGame('toy')}}>Follow the Toy</button></div></>}
  <h2>Friends · {Object.keys(collection).length}/7</h2><div className="collection">{speciesIds.map(id=><button key={id} disabled={!collection[id]} aria-label={collection[id]?.name??'Undiscovered friend'} onClick={()=>{setGame(null);setHabitat(species[id].habitat);setSelected(id);setDiscovery(null)}}>{collection[id]?<img src={pixelSprite(id)} alt=""/>:<span>?</span>}<small>{collection[id]?.name??'???'}</small></button>)}</div>
  {next&&<button className="discover" onClick={()=>{setGame(null);setHabitat(species[next].habitat);setDiscovery(next)}}>Discover a new friend</button>}
  {saveError&&<p role="alert">Progress could not be saved.</p>}<small>Your ocean friends are always safe.</small></section></main>;
