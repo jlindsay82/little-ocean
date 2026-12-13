@@ -49,9 +49,9 @@ function detailedFinn():string {
   const a=x-(13+Math.floor(Math.abs(y-17)/4)),b=x-(26-Math.floor(Math.abs(y-17)/3));
   if((a>=0&&a<=5)||(b>=0&&b<=7))pixels[y][x]=(a===0||a===5||b===0||b===7)?ink:y>22?cream:white;
  }
- ellipse(37,13,5,6,ink);ellipse(36,11,2,2,'#ffffff');ellipse(39,16,1,1,'#b7b0df');
- ellipse(40,20,3,2,'#ff859b');
- poly([[34,21],[35,23],[38,23],[40,21],[39,24],[35,24]],ink);
+ ellipse(37,14,3,3,ink);ellipse(36,13,1,1,'#ffffff');
+ ellipse(39,19,2,1,'#ff859b');
+ poly([[35,21],[37,22],[40,20],[39,23],[36,23]],ink);
  poly([[24,19],[15,23],[16,29],[21,30],[28,24],[28,21]],ink);
  poly([[24,21],[17,24],[18,28],[21,28],[26,24],[26,22]],orange);
  poly([[22,23],[18,25],[19,27],[23,25]],light);
