@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {unlockAudio,stopAudio,setAudioVolumes,setAudioHabitat,playSound} from './engine/audio';
+import {unlockAudio,stopAudio,setAudioVolumes,setAudioHabitat,setGameMusic,playSound} from './engine/audio';
 import Playtime,{type Game,type ToyPoint} from './pixel/Playtime';
 import Discovery from './pixel/Discovery';
 import HabitatScene from './pixel/HabitatScene';
@@ -28,6 +28,7 @@ export default function App(){
  const [discovery,setDiscovery]=useState<SpeciesId|null>(null);
  useEffect(()=>{setAudioVolumes(audio.music,audio.fx);try{localStorage.setItem('little-ocean-audio',JSON.stringify(audio))}catch{}if(!audio.enabled)stopAudio();},[audio]);
  useEffect(()=>{setAudioHabitat(habitat)},[habitat]);
+ useEffect(()=>{setGameMusic(game)},[game]);
  useEffect(()=>()=>stopAudio(),[]);
  const creature=collection[selected];
  const visible=speciesIds.filter(id=>collection[id]&&species[id].habitat===habitat);
