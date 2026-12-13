@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react';
+import Discovery from './pixel/Discovery';
 import HabitatScene from './pixel/HabitatScene';
 import CreatureBehaviour from './pixel/CreatureBehaviour';
 import {advance,care,newCreature,type Creature,type Care} from './engine/creature';
@@ -26,7 +27,7 @@ export default function App(){
  useEffect(()=>{const timer=setInterval(()=>setCollection(prev=>Object.fromEntries(Object.entries(prev).map(([id,c])=>[id,advance(c,Date.now())]))),60000);return()=>clearInterval(timer)},[]);
  function chooseHabitat(h:Habitat){setHabitat(h);setDiscovery(null);const first=speciesIds.find(id=>collection[id]&&species[id].habitat===h);if(first)setSelected(first);setMessage(habitats[h].name);}
  function interact(action:Care,id=selected){if(!collection[id])return;setSelected(id);setCollection(prev=>({...prev,[id]:care(prev[id]!,action)}));setEffect(prev=>({action,id,seq:(prev?.seq??0)+1}));setMessage(({feed:'Yummy!',pet:'Feeling loved!',clean:'Sparkling clean!',play:'That was fun!'})[action]);}
- function adopt(id:SpeciesId){setCollection(prev=>prev[id]?prev:{...prev,[id]:{...newCreature(),id,name:species[id].name}});setHabitat(species[id].habitat);setSelected(id);setDiscovery(null);setMessage('Welcome, '+species[id].name+'!');}
+ function adopt(id:SpeciesId,name=species[id].name){setCollection(prev=>prev[id]?prev:{...prev,[id]:{...newCreature(),id,name}});setHabitat(species[id].habitat);setSelected(id);setDiscovery(null);setMessage('Welcome, '+name+'!');}
  const next=speciesIds.find(id=>!collection[id]);
  return <main className="pixel"><header><h1>LITTLE OCEAN</h1><p>A little ocean of kindness</p></header>
  <nav className="habitats" aria-label="Habitats">{(Object.keys(habitats) as Habitat[]).map(h=><button key={h} aria-pressed={habitat===h} onClick={()=>chooseHabitat(h)}>{habitats[h].name}</button>)}</nav>
@@ -34,7 +35,7 @@ export default function App(){
  <HabitatScene habitat={habitat}/>
  {visible.map((id,i)=><CreatureBehaviour key={id} id={id} name={collection[id]!.name} index={i} selected={selected===id} effect={effect?.id===id?effect:undefined} onPet={()=>interact('pet',id)}/>)}
  {!visible.length&&<p className="empty-tank">A peaceful home for a new friend.</p>}
- {discovery&&<div className="discovery"><img src={pixelSprite(discovery)} alt=""/><p>A new friend! {species[discovery].name}</p><button onClick={()=>adopt(discovery)}>Adopt</button><button onClick={()=>setDiscovery(null)}>Later</button></div>}
+ {discovery&&<Discovery key={discovery} id={discovery} onAdopt={name=>adopt(discovery,name)} onClose={()=>setDiscovery(null)}/>}
  </div>
  <section className="panel"><p role="status">{message}</p>
  {creature&&species[selected].habitat===habitat&&<><div className="summary"><h2>{creature.name} · {species[selected].label}</h2><span>★ {creature.friendship}</span></div><label>Name <input maxLength={24} value={creature.name} onChange={e=>{const name=e.target.value;setCollection(prev=>({...prev,[selected]:{...prev[selected]!,name}}))}}/></label>
