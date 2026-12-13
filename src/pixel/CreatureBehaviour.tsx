@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
-import AnimatedCreature from './AnimatedCreature';
+import AnimatedCreature,{mouthAnchor} from './AnimatedCreature';
 import {chooseMood,moodDuration,personalities,type Mood} from '../engine/behaviour';
 import {species,type SpeciesId} from '../engine/species';
 import type {Care} from '../engine/creature';
@@ -10,6 +10,7 @@ export default function CreatureBehaviour({id,name,index,selected,effect,onPet}:
  const [reaction,setReaction]=useState<Care>();
  const [food,setFood]=useState<'fall'|'bite'|null>(null);
  const [facing,setFacing]=useState(1);
+ const [target,setTarget]=useState({left:0,top:0});
  const [position,setPosition]=useState<{left:number;top:number}|null>(null);
  const host=useRef<HTMLDivElement>(null);
  const last=useRef<number|undefined>(effect?.seq);
@@ -21,12 +22,12 @@ export default function CreatureBehaviour({id,name,index,selected,effect,onPet}:
   setFood(null);setPosition(null);
   if(effect.action==='feed'){
    const el=host.current,parent=el?.parentElement;
-   if(el&&parent){const r=el.getBoundingClientRect(),p=parent.getBoundingClientRect();setPosition({left:r.left-p.left,top:r.top-p.top+r.height/2});setFood('fall');const button=el.querySelector('button')!;const b=button.getBoundingClientRect();const direction=r.left+r.width/2<p.left+p.width/2?1:-1;setFacing(direction);timers.push(window.setTimeout(()=>setPosition({left:Math.max(0,Math.min(p.width-r.width,p.width*.5-r.width*(direction===1?.68:.32))),top:p.height*.5+b.height*.5-b.height*.62}),900));timers.push(window.setTimeout(()=>setFood('bite'),3900));timers.push(window.setTimeout(()=>setFood(null),4350));}
+   if(el&&parent){const r=el.getBoundingClientRect(),p=parent.getBoundingClientRect();setPosition({left:r.left-p.left,top:r.top-p.top+r.height/2});setFood('fall');const button=el.querySelector('button')!;const b=button.getBoundingClientRect();const [u,v]=mouthAnchor(id);const direction=(r.left+r.width/2<p.left+p.width/2)===(u>=.5)?1:-1;setFacing(direction);timers.push(window.setTimeout(()=>setPosition({left:Math.max(0,Math.min(p.width-r.width,p.width*.5-r.width*(direction===1?.68:.32))),top:p.height*.5+b.height*.5-b.height*.62}),900));timers.push(window.setTimeout(()=>{const img=el.querySelector('img');if(img){const box=img.getBoundingClientRect();setTarget({left:box.left-p.left-parent.clientLeft+box.width*(direction===1?u:1-u),top:box.top-p.top-parent.clientTop+box.height*v});}setFood('bite');},3900));timers.push(window.setTimeout(()=>setFood(null),4650));}
   }
   const timer=window.setTimeout(()=>{setReaction(undefined);setFood(null);setPosition(null)},effect.action==='feed'?5100:1500);
   return()=>{window.clearTimeout(timer);timers.forEach(t=>window.clearTimeout(t));};
  },[effect?.seq]);
  const status=reaction==='feed'?'Snack time!':reaction?'Enjoying your company':mood==='rest'?'Resting peacefully':mood==='curious'?'Feeling curious':mood==='happy'?'Feeling happy':personalities[id].activity;
  const style={'--rest-left':(5+index*30)+'%',top:Math.min(76,species[id].depth*100+index*3)+'%',animationDuration:(1800/species[id].speed+5)+'s',animationDelay:-index*3+'s',...(position?{left:position.left,top:position.top,'--feed-facing':facing}: {})} as CSSProperties;
- return <>{food&&<span key={effect?.seq} className={"creature-food food-"+food} aria-hidden="true"><i/></span>}<div ref={host} className={'swimmer swimmer-'+id+' mood-'+mood+(position?' approaching':'')} style={style}><button className={'sprite-button '+(selected?'chosen':'')} aria-label={'Pet '+name+' — '+status} onClick={onPet}><AnimatedCreature id={id} action={reaction==='feed'?(food==='bite'?'feed':undefined):reaction} biting={food==='bite'} sequence={effect?.seq} resting={mood==='rest'&&!reaction}/>{reaction&&(reaction!=='feed'||(!food))?<span key={effect?.seq} className="pixel-effect">{({feed:'✦',pet:'♥',clean:'✧',play:'○'})[reaction]}</span>:mood==='rest'?<span className="mood-symbol">z z</span>:mood==='curious'?<span className="mood-symbol">?</span>:mood==='happy'?<span className="mood-symbol">♥</span>:null}</button>{selected&&<small className="creature-status">{status}</small>}</div></>;
+ return <>{food&&<span key={effect?.seq} className={"creature-food food-"+food} style={{"--mouth-x":target.left+"px","--mouth-y":target.top+"px"} as CSSProperties} aria-hidden="true"><i/></span>}<div ref={host} className={'swimmer swimmer-'+id+' mood-'+mood+(position?' approaching':'')} style={style}><button className={'sprite-button '+(selected?'chosen':'')} aria-label={'Pet '+name+' — '+status} onClick={onPet}><AnimatedCreature id={id} action={reaction==='feed'?undefined:reaction} biting={food==='bite'} sequence={effect?.seq} resting={mood==='rest'&&!reaction}/>{reaction&&(reaction!=='feed'||(!food))?<span key={effect?.seq} className="pixel-effect">{({feed:'✦',pet:'♥',clean:'✧',play:'○'})[reaction]}</span>:mood==='rest'?<span className="mood-symbol">z z</span>:mood==='curious'?<span className="mood-symbol">?</span>:mood==='happy'?<span className="mood-symbol">♥</span>:null}</button>{selected&&<small className="creature-status">{status}</small>}</div></>;
 }
