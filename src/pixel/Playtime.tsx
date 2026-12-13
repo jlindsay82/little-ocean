@@ -1,16 +1,24 @@
 import {playSound} from '../engine/audio';
-import {useState,type PointerEvent} from 'react';
+import {useState,useEffect,useRef,type CSSProperties,type PointerEvent} from 'react';
 import './playtime.css';
 export type ToyPoint={x:number;y:number};
 export type Game='bubbles'|'toy';
-export default function Playtime({game,toy,onToy,onReward,onClose}:{game:Game;toy:ToyPoint;onToy:(p:ToyPoint)=>void;onReward:()=>void;onClose:()=>void}){
+export default function Playtime({game,toy,onToy,onReward,onClose,onChase,players}:{game:Game;toy:ToyPoint;onToy:(p:ToyPoint)=>void;onReward:()=>void;onClose:()=>void;onChase:(id:string,point:ToyPoint)=>void;players:string[]}){
  const [popped,setPopped]=useState(0);
  const [round,setRound]=useState(0);
  const [gone,setGone]=useState<number[]>([]);
+ const [splashes,setSplashes]=useState<{id:number;x:number;y:number;color:string}[]>([]);
+ const [friendPops,setFriendPops]=useState(0);
+ const host=useRef<HTMLDivElement>(null),goneRef=useRef<number[]>([]),serial=useRef(0),turn=useRef(0);
+ const latest=useRef({onChase,onReward,players});latest.current={onChase,onReward,players};
+ const colors=['#d68edc','#76e5d2','#ffd284'];
+ function locate(i:number){const el=host.current,b=el?.querySelector<HTMLElement>('[data-bubble="'+i+'"]');if(!el||!b)return;const r=el.getBoundingClientRect(),q=b.getBoundingClientRect();return {x:(q.left+q.width/2-r.left)/r.width*100,y:(q.top+q.height/2-r.top)/r.height*100};}
+ useEffect(()=>{if(game!=='bubbles')return;let chase:number|undefined;const timer=window.setInterval(()=>{const ids=latest.current.players;if(!ids.length)return;const i=[0,1,2,3,4].find(n=>!goneRef.current.includes(n));if(i===undefined)return;const point=locate(i);if(!point)return;const id=ids[turn.current++%ids.length];latest.current.onChase(id,point);chase=window.setTimeout(()=>{if(goneRef.current.includes(i))return;const bubble=host.current?.querySelector('[data-bubble="'+i+'"]'),creature=host.current?.parentElement?.querySelector('[data-creature="'+id+'"] img');if(!bubble||!creature)return;const b=bubble.getBoundingClientRect(),c=creature.getBoundingClientRect();if(b.left<c.right+12&&b.right>c.left-12&&b.top<c.bottom+12&&b.bottom>c.top-12)pop(i,true);},1200);},3200);return()=>{window.clearInterval(timer);window.clearTimeout(chase)}},[game,round]);
  function move(e:PointerEvent<HTMLDivElement>){const r=e.currentTarget.getBoundingClientRect();onToy({x:Math.max(8,Math.min(92,(e.clientX-r.left)/r.width*100)),y:Math.max(12,Math.min(85,(e.clientY-r.top)/r.height*100))});}
- function pop(i:number){if(gone.includes(i))return;playSound('pop');setGone(g=>[...g,i]);setPopped(n=>n+1);if(gone.length===4){onReward();setRound(n=>n+1);setGone([]);}}
- return <div className={'playtime game-'+game} onPointerDown={game==='toy'?e=>{if((e.target as HTMLElement).closest('button'))return;e.currentTarget.setPointerCapture(e.pointerId);move(e)}:undefined} onPointerMove={game==='toy'?e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))move(e)}:undefined} onPointerUp={game==='toy'?e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)){e.currentTarget.releasePointerCapture(e.pointerId);playSound('toy');onReward()}}:undefined}>
- <div className="game-hud"><span>{game==='bubbles'?'Bubble Pop · '+popped:'Drag the toy!'}</span><button onClick={onClose}>Done</button></div>
- {game==='bubbles'?Array.from({length:5},(_,i)=>gone.includes(i)?null:<button key={round+'-'+i} className="play-bubble" aria-label={'Pop bubble '+(i+1)} style={{left:(12+(i*19+round*7)%76)+'%',top:(25+i%3*20)+'%',animationDelay:-i*.7+'s',backgroundColor:['#d68edc','#76e5d2','#ffd284'][i%3]}} onClick={()=>pop(i)}>✧</button>):<><span className="ocean-toy" style={{left:toy.x+'%',top:toy.y+'%'}} aria-hidden="true">★</span><button className="toy-keyboard" onClick={()=>{onToy({x:15+Math.random()*70,y:20+Math.random()*60});onReward()}}>Move toy</button></>}
+ function pop(i:number,friend=false){if(goneRef.current.includes(i))return;const point=locate(i);if(point)setSplashes(s=>[...s,{id:++serial.current,...point,color:colors[i%3]}].slice(-20));playSound('pop');const next=[...goneRef.current,i];goneRef.current=next;setGone(next);setPopped(n=>n+1);if(friend)setFriendPops(n=>n+1);if(next.length===5){latest.current.onReward();setRound(n=>n+1);goneRef.current=[];setGone([]);}}
+ return <div ref={host} className={'playtime game-'+game} onPointerDown={game==='toy'?e=>{if((e.target as HTMLElement).closest('button'))return;e.currentTarget.setPointerCapture(e.pointerId);move(e)}:undefined} onPointerMove={game==='toy'?e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))move(e)}:undefined} onPointerUp={game==='toy'?e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)){e.currentTarget.releasePointerCapture(e.pointerId);playSound('toy');onReward()}}:undefined}>
+ <div className="game-hud"><span>{game==='bubbles'?'Together: '+popped+' · Friends: '+friendPops:'Drag the toy!'}</span><button onClick={onClose}>Done</button></div>
+ {game==='bubbles'?Array.from({length:5},(_,i)=>gone.includes(i)?null:<button key={round+'-'+i} data-bubble={i} className="play-bubble" aria-label={'Pop bubble '+(i+1)} style={{left:(12+(i*19+round*7)%76)+'%',top:(25+i%3*20)+'%',animationDelay:-i*.7+'s',backgroundColor:['#d68edc','#76e5d2','#ffd284'][i%3]}} onClick={()=>pop(i)}>✧</button>):<><span className="ocean-toy" style={{left:toy.x+'%',top:toy.y+'%'}} aria-hidden="true">★</span><button className="toy-keyboard" onClick={()=>{onToy({x:15+Math.random()*70,y:20+Math.random()*60});onReward()}}>Move toy</button></>}
+ {splashes.map(s=><span key={s.id} className="bubble-splash" style={{left:s.x+'%',top:s.y+'%',color:s.color}} onAnimationEnd={()=>setSplashes(old=>old.filter(v=>v.id!==s.id))} aria-hidden="true">{Array.from({length:8},(_,i)=><i key={i} style={{'--dx':Math.cos(i*Math.PI/4)*34+'px','--dy':Math.sin(i*Math.PI/4)*34+'px'} as CSSProperties}/>)}</span>)}
  </div>;
 }
