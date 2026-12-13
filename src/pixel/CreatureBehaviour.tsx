@@ -1,3 +1,4 @@
+import {playSound} from '../engine/audio';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import type {ToyPoint} from './Playtime';
 import AnimatedCreature,{mouthAnchor} from './AnimatedCreature';
@@ -24,7 +25,7 @@ export default function CreatureBehaviour({id,name,index,selected,toy,effect,onP
   setFood(null);setPosition(null);
   if(effect.action==='feed'){
    const el=host.current,parent=el?.parentElement;
-   if(el&&parent){const r=el.getBoundingClientRect(),p=parent.getBoundingClientRect();setPosition({left:r.left-p.left,top:r.top-p.top+r.height/2});setFood('fall');const button=el.querySelector('button')!;const b=button.getBoundingClientRect();const [u,v]=mouthAnchor(id);const direction=(r.left+r.width/2<p.left+p.width/2)===(u>=.5)?1:-1;setFacing(direction);timers.push(window.setTimeout(()=>setPosition({left:Math.max(0,Math.min(p.width-r.width,p.width*.5-r.width*(direction===1?.68:.32))),top:p.height*.5+b.height*.5-b.height*.62}),900));timers.push(window.setTimeout(()=>{const img=el.querySelector('img');if(img){const box=img.getBoundingClientRect();setTarget({left:box.left-p.left-parent.clientLeft+box.width*(direction===1?u:1-u),top:box.top-p.top-parent.clientTop+box.height*v});}setFood('bite');},3900));timers.push(window.setTimeout(()=>setFood(null),4650));}
+   if(el&&parent){const r=el.getBoundingClientRect(),p=parent.getBoundingClientRect();setPosition({left:r.left-p.left,top:r.top-p.top+r.height/2});setFood('fall');const button=el.querySelector('button')!;const b=button.getBoundingClientRect();const [u,v]=mouthAnchor(id);const direction=(r.left+r.width/2<p.left+p.width/2)===(u>=.5)?1:-1;setFacing(direction);timers.push(window.setTimeout(()=>setPosition({left:Math.max(0,Math.min(p.width-r.width,p.width*.5-r.width*(direction===1?.68:.32))),top:p.height*.5+b.height*.5-b.height*.62}),900));timers.push(window.setTimeout(()=>{const img=el.querySelector('img');if(img){const box=img.getBoundingClientRect();setTarget({left:box.left-p.left-parent.clientLeft+box.width*(direction===1?u:1-u),top:box.top-p.top-parent.clientTop+box.height*v});}playSound('bite');setFood('bite');},3900));timers.push(window.setTimeout(()=>setFood(null),4650));}
   }
   const timer=window.setTimeout(()=>{setReaction(undefined);setFood(null);setPosition(null)},effect.action==='feed'?5100:1500);
   return()=>{window.clearTimeout(timer);timers.forEach(t=>window.clearTimeout(t));};
