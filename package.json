@@ -9,7 +9,9 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:desktop": "tsc --noEmit && vite build --base ./",
+    "dist": "npm run build:desktop && electron-builder --win --x64"
   },
   "dependencies": {
     "react": "^19.0.0",
@@ -26,6 +28,38 @@
     "@testing-library/react": "^16.3.0",
     "@testing-library/dom": "^10.4.0",
     "jsdom": "^26.1.0",
-    "@playwright/test": "^1.51.0"
+    "@playwright/test": "^1.51.0",
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "com.littleocean.game",
+    "productName": "Little Ocean",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "Little Ocean Setup ${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Little Ocean Portable ${version}.${ext}"
+    }
   }
 }
