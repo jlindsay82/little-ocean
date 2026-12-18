@@ -1,5 +1,5 @@
 export interface Creature {
- id: string; name: string; health: number; nutrition: number; happiness: number; friendship: number; updatedAt: number;
+ adoptedAt?:number; id: string; name: string; health: number; nutrition: number; happiness: number; friendship: number; updatedAt: number;
 }
 export type Care = 'feed' | 'pet' | 'clean' | 'play';
 export const newCreature = (now = Date.now()): Creature => ({id:'finn',name:'Finn',health:90,nutrition:75,happiness:80,friendship:0,updatedAt:now});
