@@ -11,7 +11,7 @@ import './pixel/pixel.css';
 const KEY='little-ocean-v2';
 type Collection=Partial<Record<SpeciesId,Creature>>;
 function load():Collection{
- try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);const result:Collection={};for(const id of speciesIds){const c=parsed[id];if(c?.id===id&&typeof c.name==='string'&&[c.health,c.nutrition,c.happiness,c.friendship,c.updatedAt].every(Number.isFinite))result[id]=advance(c,Date.now());}if(result.finn)return result;}
+ try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);const result:Collection={};for(const id of speciesIds){const c=parsed[id];if(c?.id===id&&typeof c.name==='string'&&[c.health,c.nutrition,c.happiness,c.friendship,c.updatedAt].every(Number.isFinite))result[id]=advance(c,Date.now());}if(result.bubbles?.name==='Bubbles')result.bubbles={...result.bubbles,name:'Bubblegum'};if(result.finn)return result;}
  const legacy=JSON.parse(localStorage.getItem('little-ocean-v1')||'null');if(legacy?.id==='finn'&&[legacy.health,legacy.nutrition,legacy.happiness,legacy.friendship,legacy.updatedAt].every(Number.isFinite))return {finn:advance(legacy,Date.now())};
  }catch{}return {finn:newCreature()};
 }
