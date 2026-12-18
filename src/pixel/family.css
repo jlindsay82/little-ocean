@@ -10,4 +10,6 @@
 @media(prefers-reduced-motion:reduce){.pixel .swimmer-bubbles:has(.axolotl-family){animation:none;left:70%}}
 
 .family-hearts{position:absolute;inset:0;pointer-events:none;z-index:5}.family-hearts span{position:absolute;top:15%;color:#ff9bd1;font-size:24px;animation:family-heart 2.5s ease-out both}@keyframes family-heart{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-100px)}}
-.pixel .collection{grid-template-columns:repeat(8,minmax(0,1fr))}
+.pixel .collection{grid-template-columns:repeat(9,minmax(0,1fr))}
+
+.motion-eli{display:block;position:relative}.mood-happy .motion-eli::after,.motion-eli:has(.react-pet)::after{content:'ϟ  ✧  ϟ';position:absolute;inset:0;color:#7cffff;text-shadow:0 0 5px #22caff;font-size:20px;pointer-events:none;animation:eli-spark 1.4s steps(3) infinite}@keyframes eli-spark{0%,100%{opacity:0}50%{opacity:1}}@media(prefers-reduced-motion:reduce){.motion-eli::after{animation:none!important}}
