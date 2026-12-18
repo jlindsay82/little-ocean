@@ -6,15 +6,15 @@ test('discover, persist and reset a friend',async({page})=>{
  await page.locator('.magical-discovery input').fill('Pebble');
  await page.getByRole('button',{name:'Welcome friend'}).click();
  await page.getByRole('button',{name:'Enter aquarium'}).click();
- await expect(page.getByText('Friends · 2/7')).toBeVisible();
+ await expect(page.getByText('Friends · 2/8')).toBeVisible();
  await page.reload();
- await expect(page.getByText('Friends · 2/7')).toBeVisible();
+ await expect(page.getByText('Friends · 2/8')).toBeVisible();
  await page.getByText('Game settings',{exact:true}).click();
  page.once('dialog',dialog=>dialog.accept());
  await page.getByRole('button',{name:'Reset Game'}).click();
- await expect(page.getByText('Friends · 1/7')).toBeVisible();
+ await expect(page.getByText('Friends · 1/8')).toBeVisible();
  await page.reload();
- await expect(page.getByText('Friends · 1/7')).toBeVisible();
+ await expect(page.getByText('Friends · 1/8')).toBeVisible();
 });
 test('bubble pop gives a reward and returns to aquarium',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
