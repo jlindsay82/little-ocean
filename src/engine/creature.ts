@@ -5,7 +5,7 @@ export type Care = 'feed' | 'pet' | 'clean' | 'play';
 export const newCreature = (now = Date.now()): Creature => ({id:'finn',name:'Finn',health:90,nutrition:75,happiness:80,friendship:0,updatedAt:now});
 export function advance(c: Creature, now: number): Creature {
  const hours = Math.min(24, Math.max(0, (now-c.updatedAt)/3600000));
- return {...c, health:Math.max(70,c.health-hours*.25), nutrition:Math.max(40,c.nutrition-hours*1.5), happiness:Math.max(50,c.happiness-hours*.75),updatedAt:Math.max(now,c.updatedAt)};
+ return {...c, health:Math.max(70,c.health-hours*.25), nutrition:Math.max(0,c.nutrition-Math.max(0,now-c.updatedAt)/86400000*20), happiness:Math.max(50,c.happiness-hours*.75),updatedAt:Math.max(now,c.updatedAt)};
 }
 export function care(c: Creature, action: Care, now=Date.now()): Creature {
  const next=advance(c,now);
