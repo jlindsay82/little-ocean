@@ -1,3 +1,4 @@
+import {useEffect,useState} from 'react';
 import type {Habitat} from '../engine/species';
 import './habitat.css';
 const palettes={
@@ -8,9 +9,18 @@ const palettes={
 function Rock({x,y,s,c,e}:{x:number;y:number;s:number;c:string;e:string}){return <g transform={'translate('+x+' '+y+') scale('+s+')'}><path d="M0 16V9H4V4H10V0H21V3H28V8H32V16Z" fill={c}/><path d="M4 9V5H11V2H21V5H26V8H16V6H10V9Z" fill={e}/><path d="M8 12H14V14H8ZM23 10H27V13H23Z" fill="#172b49" opacity=".3"/></g>}
 function Plant({x,y,s,c,t}:{x:number;y:number;s:number;c:string;t:string}){return <g transform={'translate('+x+' '+y+') scale('+s+')'}><g className="scene-sway"><path d="M10 0V-12H6V-20H2V-30H6V-24H10V-17H14V-35H18V-43H22V-33H18V-17H22V-25H26V-31H30V-22H26V-13H22V0Z" fill={c}/><path d="M14 -35H18V-18H14ZM2 -30H6V-24H2ZM26 -31H30V-24H26Z" fill={t}/></g></g>}
 function Coral({x,y,s,c}:{x:number;y:number;s:number;c:string}){return <g transform={'translate('+x+' '+y+') scale('+s+')'}><g className="scene-coral"><path d="M12 0V-10H4V-17H0V-27H5V-20H9V-15H12V-33H17V-39H22V-31H18V-18H23V-24H28V-32H33V-22H28V-13H22V0Z" fill={c}/><path d="M0 -27H5V-23H0ZM17 -39H22V-35H17ZM28 -32H33V-28H28Z" fill="#ffd1df" opacity=".65"/></g></g>}
+export function daylight(date:Date):number{
+ const hour=date.getHours()+date.getMinutes()/60;
+ if(hour>=6&&hour<8)return .72+(hour-6)*.14;
+ if(hour>=8&&hour<18)return 1;
+ if(hour>=18&&hour<20)return 1-(hour-18)*.14;
+ return .72;
+}
 export default function HabitatScene({habitat}:{habitat:Habitat}){
  const p=palettes[habitat];
- return <div className={'habitat-scene scene-'+habitat} aria-hidden="true" style={{background:'linear-gradient('+p.top+','+p.bottom+')'}}>
+ const [light,setLight]=useState(()=>daylight(new Date()));
+ useEffect(()=>{const timer=window.setInterval(()=>setLight(daylight(new Date())),30000);return()=>window.clearInterval(timer)},[]);
+ return <div className={'habitat-scene scene-'+habitat} aria-hidden="true" style={{background:'linear-gradient('+p.top+','+p.bottom+')',filter:'brightness('+light+')',transition:'filter 30s linear'}}>
  <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges">
  <g opacity=".35" fill={p.far}><path d="M0 130V75H12V61H28V49H48V63H60V91H75V130ZM320 130V55H301V40H281V50H266V70H249V98H232V130Z"/><path d="M95 146V115H109V99H124V88H152V99H167V119H182V146H164V120H150V110H128V120H116V146Z"/></g>
  <g className="scene-rays" fill="#d9ffff" opacity=".10"><path d="M35 0H55L130 145H96ZM132 0H149L192 150H165ZM242 0H260L238 140H211Z"/></g>
