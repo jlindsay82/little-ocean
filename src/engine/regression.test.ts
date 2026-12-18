@@ -11,7 +11,7 @@ describe('care regression',()=>{
  it.each(['feed','pet','clean','play'] as Care[])('%s never exceeds 100',(action)=>{let c=newCreature(0);for(let i=0;i<30;i++)c=care(c,action,0);expect(Math.max(c.health,c.nutrition,c.happiness)).toBeLessThanOrEqual(100);expect(c.friendship).toBe(30);});
 });
 describe('species and behaviour',()=>{
- it('has eight unique friends and three habitats',()=>{expect(new Set(speciesIds).size).toBe(8);expect(Object.keys(habitats)).toHaveLength(3);});
+ it('has nine unique friends and three habitats',()=>{expect(new Set(speciesIds).size).toBe(9);expect(Object.keys(habitats)).toHaveLength(3);});
  it.each(speciesIds)('%s has valid habitat and mood probabilities',id=>{const p=personalities[id];expect(habitats[species[id].habitat]).toBeDefined();expect(p.rest+p.curious+p.happy).toBeLessThan(1);expect(chooseMood(id,0)).toBe('rest');expect(chooseMood(id,p.rest+p.curious/2)).toBe('curious');expect(chooseMood(id,p.rest+p.curious+p.happy/2)).toBe('happy');expect(chooseMood(id,.999)).toBe('explore');});
  it('bounds mood durations',()=>{expect(moodDuration('rest',0)).toBe(5000);expect(moodDuration('explore',1)).toBe(12000);expect(moodDuration('happy',1)).toBe(5000);expect(moodDuration('curious',0)).toBe(2500);});
 });
