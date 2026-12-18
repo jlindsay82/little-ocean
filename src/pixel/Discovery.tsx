@@ -3,7 +3,7 @@ import {useState} from 'react';
 import {species,type SpeciesId} from '../engine/species';
 import {pixelSprite} from './sprites';
 import './discovery.css';
-const greetings:Record<SpeciesId,string>={finn:'Shall we explore together?',bubbles:'Hello! I love a peaceful little home.',shelly:'There is no need to hurry, friend.',inky:'Want to find some treasures?',jelly:'Let us float together!',sunny:'Would you like to dance?',cherry:'I am ready for a little adventure!'};
+const greetings:Record<SpeciesId,string>={finn:'Shall we explore together?',bubbles:'Hello! I love a peaceful little home.',nola:'I cannot wait to meet Bubblegum!',shelly:'There is no need to hurry, friend.',inky:'Want to find some treasures?',jelly:'Let us float together!',sunny:'Would you like to dance?',cherry:'I am ready for a little adventure!'};
 export default function Discovery({id,onAdopt,onClose}:{id:SpeciesId;onAdopt:(name:string)=>void;onClose:()=>void}){
  const [stage,setStage]=useState<'bubble'|'reveal'|'welcome'>('bubble');
  const [name,setName]=useState<string>(species[id].name);
