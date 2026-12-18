@@ -1,0 +1,10 @@
+.axolotl-family{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.axolotl-family>span{position:absolute;display:block;top:15%;width:72%;right:64%}
+.axolotl-family .axolotl-partner{filter:hue-rotate(155deg) saturate(.8)}
+.axolotl-family .axolotl-baby{width:33%;top:46%;right:122%}
+.axolotl-family .baby-1{right:148%;top:54%;filter:hue-rotate(155deg)}
+.axolotl-family .baby-2{right:174%;top:44%}
+.pixel .swimmer-bubbles:has(.axolotl-family){width:min(108px,25%);--edge:calc(96% - min(108px,25%));animation-name:family-cruise}
+@keyframes family-cruise{0%{left:39%;transform:translateY(-50%) scaleX(1)}49%{left:var(--edge);transform:translateY(-50%) scaleX(1)}50%{left:61%;transform:translateY(-50%) scaleX(-1)}99%{left:4%;transform:translateY(-50%) scaleX(-1)}100%{left:39%;transform:translateY(-50%) scaleX(1)}}
+.pixel .swimmer-bubbles.approaching,.pixel .swimmer-bubbles.toy-follow{animation:none}
+@media(prefers-reduced-motion:reduce){.pixel .swimmer-bubbles:has(.axolotl-family){animation:none;left:45%}}
