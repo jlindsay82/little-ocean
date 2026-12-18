@@ -12,7 +12,8 @@ export const species = {
  inky:{name:'Inky',label:'Octopus',habitat:'reef',speed:45,depth:.65,food:'Crab'},
  jelly:{name:'Jelly',label:'Jellyfish',habitat:'ocean',speed:25,depth:.35,food:'Plankton'},
  sunny:{name:'Sunny',label:'Seahorse',habitat:'reef',speed:30,depth:.55,food:'Tiny shrimp'},
- cherry:{name:'Cherry',label:'Cherry shrimp',habitat:'fresh',speed:30,depth:.76,food:'Algae'}
+ cherry:{name:'Cherry',label:'Cherry shrimp',habitat:'fresh',speed:30,depth:.76,food:'Algae'},
+ eli:{name:'Eli',label:'Electric eel',habitat:'fresh',speed:55,depth:.40,food:'Small worms'}
 } as const;
 export type SpeciesId=keyof typeof species;
 export const speciesIds=Object.keys(species) as SpeciesId[];
