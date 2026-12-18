@@ -8,7 +8,8 @@ export const personalities:Record<SpeciesId,{rest:number;curious:number;happy:nu
  inky:{rest:.15,curious:.45,happy:.20,activity:'Looking for treasures'},
  jelly:{rest:.40,curious:.15,happy:.15,activity:'Floating peacefully'},
  sunny:{rest:.15,curious:.25,happy:.40,activity:'Dancing in the water'},
- cherry:{rest:.10,curious:.45,happy:.25,activity:'Searching for little snacks'}
+ cherry:{rest:.10,curious:.45,happy:.25,activity:'Searching for little snacks'},
+ eli:{rest:.12,curious:.38,happy:.35,activity:'Gliding through the water'}
 };
 export function chooseMood(id:SpeciesId,roll:number):Mood{
  const p=personalities[id];return roll<p.rest?'rest':roll<p.rest+p.curious?'curious':roll<p.rest+p.curious+p.happy?'happy':'explore';
