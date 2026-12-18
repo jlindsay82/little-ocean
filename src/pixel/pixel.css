@@ -16,3 +16,7 @@ body:has(.pixel){background:#071b39;color:#fff}
 .pixel summary{cursor:pointer;font-weight:bold}
 .pixel button:focus-visible,.pixel input:focus-visible,.pixel summary:focus-visible{outline:3px solid #ffe18a;outline-offset:3px}
 .pixel .reset-game{background:#682b40;color:#fff;border-color:#ffb5c5}
+
+.creature-sad{filter:saturate(.65);opacity:.92}
+.pixel .stat progress[value]{accent-color:#6ce4b5}
+.pixel .stat progress#nutrition{accent-color:#ffbf78}
