@@ -1,13 +1,13 @@
 .axolotl-family{position:absolute;inset:0;pointer-events:none;z-index:0}
 .axolotl-family>span{position:absolute;display:block;top:15%;width:72%;right:64%}
-.pixel .axolotl-family .axolotl-partner{position:absolute;display:block;top:15%;width:82%;right:68%;pointer-events:auto;background:none;border:0;box-shadow:none;padding:0;min-height:0}
-.axolotl-family .axolotl-baby{width:33%;top:46%;right:122%}
-.axolotl-family .baby-1{right:148%;top:54%;}
-.axolotl-family .baby-2{right:174%;top:44%}
-.pixel .swimmer-bubbles:has(.axolotl-family){width:min(108px,25%);--edge:calc(96% - min(108px,25%));animation-name:family-cruise}
-@keyframes family-cruise{0%{left:39%;transform:translateY(-50%) scaleX(1)}49%{left:var(--edge);transform:translateY(-50%) scaleX(1)}50%{left:61%;transform:translateY(-50%) scaleX(-1)}99%{left:4%;transform:translateY(-50%) scaleX(-1)}100%{left:39%;transform:translateY(-50%) scaleX(1)}}
+.pixel .axolotl-family .axolotl-partner{position:absolute;display:block;top:15%;width:82%;right:108%;pointer-events:auto;background:none;border:0;box-shadow:none;padding:0;min-height:0}
+.axolotl-family .axolotl-baby{width:33%;top:46%;right:202%}
+.axolotl-family .baby-1{right:247%;top:54%;}
+.axolotl-family .baby-2{right:292%;top:44%}
+.pixel .swimmer-bubbles:has(.axolotl-family){width:min(108px,18%);--edge:calc(96% - min(108px,18%));animation-name:family-cruise}
+@keyframes family-cruise{0%{left:65%;transform:translateY(-50%) scaleX(1)}49%{left:var(--edge);transform:translateY(-50%) scaleX(1)}50%{left:17%;transform:translateY(-50%) scaleX(-1)}99%{left:4%;transform:translateY(-50%) scaleX(-1)}100%{left:39%;transform:translateY(-50%) scaleX(1)}}
 .pixel .swimmer-bubbles.approaching,.pixel .swimmer-bubbles.toy-follow{animation:none}
-@media(prefers-reduced-motion:reduce){.pixel .swimmer-bubbles:has(.axolotl-family){animation:none;left:45%}}
+@media(prefers-reduced-motion:reduce){.pixel .swimmer-bubbles:has(.axolotl-family){animation:none;left:70%}}
 
 .family-hearts{position:absolute;inset:0;pointer-events:none;z-index:5}.family-hearts span{position:absolute;top:15%;color:#ff9bd1;font-size:24px;animation:family-heart 2.5s ease-out both}@keyframes family-heart{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-100px)}}
 .pixel .collection{grid-template-columns:repeat(8,minmax(0,1fr))}
