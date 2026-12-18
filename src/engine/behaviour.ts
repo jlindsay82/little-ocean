@@ -3,6 +3,7 @@ export type Mood='explore'|'rest'|'curious'|'happy';
 export const personalities:Record<SpeciesId,{rest:number;curious:number;happy:number;activity:string}>={
  finn:{rest:.15,curious:.35,happy:.25,activity:'Exploring the reef'},
  bubbles:{rest:.35,curious:.30,happy:.20,activity:'Wandering along the floor'},
+ nola:{rest:.35,curious:.30,happy:.20,activity:'Swimming with Bubblegum'},
  shelly:{rest:.45,curious:.15,happy:.15,activity:'Taking a gentle swim'},
  inky:{rest:.15,curious:.45,happy:.20,activity:'Looking for treasures'},
  jelly:{rest:.40,curious:.15,happy:.15,activity:'Floating peacefully'},
