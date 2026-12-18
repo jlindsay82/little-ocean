@@ -7,8 +7,8 @@ import {species,type SpeciesId} from '../engine/species';
 import type {Care,Creature} from '../engine/creature';
 import './behaviour.css';
 import './family.css';
-type Props={id:SpeciesId;name:string;hungry?:boolean;partner?:Creature;babies?:boolean;hearts?:boolean;onPartnerPet?:()=>void;index:number;selected:boolean;toy?:ToyPoint;effect?:{action:Care;seq:number;id?:SpeciesId};onPet:()=>void};
-export default function CreatureBehaviour({id,name,hungry=false,partner,babies=false,hearts=false,onPartnerPet,index,selected,toy,effect,onPet}:Props){
+type Props={id:SpeciesId;chaseId?:string;name:string;hungry?:boolean;partner?:Creature;babies?:boolean;hearts?:boolean;onPartnerPet?:()=>void;index:number;selected:boolean;toy?:ToyPoint;effect?:{action:Care;seq:number;id?:SpeciesId};onPet:()=>void};
+export default function CreatureBehaviour({id,chaseId,name,hungry=false,partner,babies=false,hearts=false,onPartnerPet,index,selected,toy,effect,onPet}:Props){
  const [mood,setMood]=useState<Mood>('explore');
  const [tick,setTick]=useState(0);
  const [reaction,setReaction]=useState<Care>();
@@ -31,14 +31,17 @@ export default function CreatureBehaviour({id,name,hungry=false,partner,babies=f
   const timer=window.setTimeout(()=>{setReaction(undefined);setFood(null);setPosition(null)},effect.action==='feed'?5100:1500);
   return()=>{window.clearTimeout(timer);timers.forEach(t=>window.clearTimeout(t));};
  },[effect?.seq]);
- const following=!!toy&&!reaction;
+ const following=!!toy&&(!reaction||!!chaseId);
+ const chaseButton=chaseId&&host.current?.querySelector<HTMLElement>(chaseId==='nola'&&partner?'.axolotl-partner':'.sprite-button');
+ const chaseOffset=chaseButton?chaseButton.offsetLeft+chaseButton.offsetWidth/2:65;
+ const chaseVertical=chaseButton&&host.current?chaseButton.offsetTop+chaseButton.offsetHeight/2-host.current.offsetHeight/2:0;
  const status=reaction==='feed'?'Snack time!':reaction?'Enjoying your company':hungry?'Feeling hungry':mood==='rest'?'Resting peacefully':mood==='curious'?'Feeling curious':mood==='happy'?'Feeling happy':personalities[id].activity;
  const style:CSSProperties & {'--rest-left':string;'--feed-facing'?:number}={
   '--rest-left':(5+index*30)+'%',
-  top:position?position.top:following&&toy?toy.y+'%':Math.min(76,species[id].depth*100+index*3)+'%',
+  top:position?position.top:following&&toy?chaseId?'calc('+toy.y+'% - '+chaseVertical+'px)':toy.y+'%':Math.min(76,species[id].depth*100+index*3)+'%',
   animationDuration:(1800/species[id].speed+5)+'s',
   animationDelay:-index*3+'s',
-  ...(position?{left:position.left,'--feed-facing':facing}:following&&toy?{left:'clamp(0px, calc('+toy.x+'% - 65px), calc(100% - min(144px,34%)))','--feed-facing':1}:{})
+  ...(position?{left:position.left,'--feed-facing':facing}:following&&toy?{left:chaseId?'calc('+toy.x+'% - '+chaseOffset+'px)':'clamp(0px, calc('+toy.x+'% - 65px), calc(100% - min(144px,34%)))','--feed-facing':1}:{})
  };
  return <>{food&&<span key={effect?.seq} className={"creature-food food-"+food} style={{"--mouth-x":target.left+"px","--mouth-y":target.top+"px"} as CSSProperties} aria-hidden="true"><i/></span>}<div ref={host} data-creature={id} className={'swimmer swimmer-'+id+' mood-'+mood+(position?' approaching':following?' toy-follow':'')} style={style}>{id==='bubbles'&&partner&&<div className="axolotl-family" aria-label="Axolotl family"><button data-creature="nola" className="axolotl-partner" aria-label={'Pet '+partner.name} onClick={onPartnerPet}><AnimatedCreature id="nola" sad={partner.nutrition<50} biting={effect?.id==='nola'&&food==='bite'} resting={mood==='rest'}/></button>{babies&&[0,1,2].map(i=><span key={i} className={'axolotl-baby baby-'+i}><AnimatedCreature id={i===1?'nola':'bubbles'} resting={mood==='rest'}/></span>)}{hearts&&<div className="family-hearts" aria-label="Three babies arrived!">{[0,1,2,3,4].map(i=><span key={i} style={{animationDelay:i*.25+'s',left:20+i*14+'%'}}>♥</span>)}</div>}</div>}<button className={'sprite-button '+(selected?'chosen':'')} aria-label={'Pet '+name+' — '+status} onClick={onPet}><AnimatedCreature id={id} action={reaction==='feed'?undefined:reaction} sad={hungry&&!reaction} biting={food==='bite'&&effect?.id!=='nola'} sequence={effect?.seq} resting={mood==='rest'&&!reaction}/>{reaction&&(reaction!=='feed'||(!food))?<span key={effect?.seq} className="pixel-effect">{({feed:'✦',pet:'♥',clean:'✧',play:'○'})[reaction]}</span>:hungry?<span className="mood-symbol" aria-hidden="true">☹</span>:mood==='rest'?<span className="mood-symbol">z z</span>:mood==='curious'?<span className="mood-symbol">?</span>:mood==='happy'?<span className="mood-symbol">♥</span>:null}</button>{selected&&<small className="creature-status">{status}</small>}</div></>;
 }
