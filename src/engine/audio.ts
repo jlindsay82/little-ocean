@@ -27,12 +27,19 @@ export function unlockAudio(){try{if(!ctx){ctx=new AudioContext();music=ctx.crea
 export function setAudioVolumes(m:number,s:number){musicVolume=m;fxVolume=s;if(ctx&&music&&fx){music.gain.setTargetAtTime(m,ctx.currentTime,.08);fx.gain.setTargetAtTime(s,ctx.currentTime,.04);}}
 export function setAudioHabitat(h:Habitat){if(h!==habitat){habitat=h;if(!game){step=0;if(timer!==undefined)scheduleMusic();}}}
 export function playSound(sound:Sound){if(!ctx||!fx||ctx.state!=='running'||document.hidden)return;const at=ctx.currentTime+.01;effects[sound].forEach((n,i)=>tone(n,at+i*(sound==='adopt'?.14:.085),sound==='bite'?.12:.23,.13,fx!,sound==='bite'?'triangle':'sine',sound==='pop'?n-18:undefined));}
-export function stopAudio(){if(timer!==undefined){window.clearInterval(timer);timer=undefined;}if(ctx&&ctx.state==='running')void ctx.suspend().catch(()=>{});}
+export function stopAudio(){if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel();if(timer!==undefined){window.clearInterval(timer);timer=undefined;}if(ctx&&ctx.state==='running')void ctx.suspend().catch(()=>{});}
 
-// Three rounded, filtered vocal-like pulses with a short underwater echo.
+// Prefer a locally installed speech voice; no network service required.
 export function playSantaLaugh():boolean{
  if(!ctx||!fx||ctx.state!=='running'||document.hidden)return false;
+ if(fxVolume===0)return true;
+ if(typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined'){
+  const voices=speechSynthesis.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().startsWith('en'));
+  const voice=voices.find(v=>/david|george|mark|daniel|male/i.test(v.name))??voices[0];
+  if(voice){const utterance=new SpeechSynthesisUtterance('Ho! Ho! Ho!');utterance.voice=voice;utterance.pitch=.55;utterance.rate=.78;utterance.volume=fxVolume; speechSynthesis.speak(utterance);return true;}
+ }
+ // Offline fallback: resonant voiced syllables with vowel formants and echo.
  const audio=ctx,bus=fx;
- for(let i=0;i<3;i++){const at=audio.currentTime+.03+i*.36;const voice=audio.createOscillator(),filter=audio.createBiquadFilter(),gain=audio.createGain(),echo=audio.createDelay(),wet=audio.createGain();voice.type='sawtooth';voice.frequency.setValueAtTime(115-i*7,at);voice.frequency.exponentialRampToValueAtTime(82-i*5,at+.28);filter.type='lowpass';filter.frequency.setValueAtTime(720,at);filter.Q.value=2;gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.19,at+.055);gain.gain.exponentialRampToValueAtTime(.0001,at+.29);echo.delayTime.value=.12;wet.gain.value=.28;voice.connect(filter);filter.connect(gain);gain.connect(bus);gain.connect(echo);echo.connect(wet);wet.connect(bus);voice.start(at);voice.stop(at+.31);voice.onended=()=>{window.setTimeout(()=>{voice.disconnect();filter.disconnect();gain.disconnect();echo.disconnect();wet.disconnect()},180)};}
+ for(let i=0;i<3;i++){const at=audio.currentTime+.03+i*.43;const source=audio.createOscillator(),gain=audio.createGain(),echo=audio.createDelay(),wet=audio.createGain();source.type='sawtooth';source.frequency.setValueAtTime(108-i*6,at);source.frequency.linearRampToValueAtTime(89-i*5,at+.33);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.32,at+.07);gain.gain.exponentialRampToValueAtTime(.0001,at+.35);const filters=[450,850,2300].map((f,j)=>{const b=audio.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=5+j*2;source.connect(b);b.connect(gain);return b});echo.delayTime.value=.15;wet.gain.value=.23;gain.connect(bus);gain.connect(echo);echo.connect(wet);wet.connect(bus);source.start(at);source.stop(at+.36);source.onended=()=>{window.setTimeout(()=>{source.disconnect();filters.forEach(f=>f.disconnect());gain.disconnect();echo.disconnect();wet.disconnect()},200)};}
  return true;
 }
