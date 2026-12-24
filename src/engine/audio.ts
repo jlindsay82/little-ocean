@@ -1,4 +1,4 @@
-import type {Habitat} from './species';
+import type {ChristmasBiome as Habitat} from './christmas';
 type Sound='feed'|'bite'|'pet'|'clean'|'play'|'pop'|'discover'|'adopt'|'switch'|'toy';
 let ctx:AudioContext|undefined,music:GainNode|undefined,fx:GainNode|undefined,timer:number|undefined,step=0,habitat:Habitat='reef';
 type GameMusic='bubbles'|'toy'|null;
@@ -6,12 +6,14 @@ let game:GameMusic=null;
 const gameTunes={bubbles:[72,76,79,76,74,77,81,77,76,79,84,79,74,77,79,0],toy:[67,72,76,79,76,72,74,76,69,72,77,81,79,77,74,0]};
 const gameBass={bubbles:[48,53,52,55],toy:[48,48,53,55]};
 let musicVolume=.25,fxVolume=.45;
-const tunes:Record<Habitat,number[]>={reef:[60,64,67,72,69,67,64,62,60,64,67,74,72,67,64,0],fresh:[57,60,64,67,64,60,62,0,55,59,62,67,69,64,59,0],ocean:[50,57,62,65,0,62,57,53,48,55,60,64,67,60,55,0]};
+const carol=[64,64,64,0,64,64,64,0,64,67,60,62,64,0,0,0,65,65,65,65,65,64,64,64,64,62,62,64,62,0,67,0];
+const tunes:Record<Habitat,number[]>={festive:carol,reef:[60,64,67,72,69,67,64,62,60,64,67,74,72,67,64,0],fresh:[57,60,64,67,64,60,62,0,55,59,62,67,69,64,59,0],ocean:[50,57,62,65,0,62,57,53,48,55,60,64,67,60,55,0]};
 const effects:Record<Sound,number[]>={feed:[76,72,67],bite:[48,43,50],pet:[72,76,79],clean:[79,84,88,91],play:[67,72,76,72],pop:[88,60],discover:[60,64,67,72,76,79],adopt:[72,76,79,84,79,84],switch:[67,64,60],toy:[72,79]};
 function tone(note:number,at:number,duration:number,level:number,bus:GainNode,type:OscillatorType='sine',end?:number){if(!ctx||!note)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(440*2**((note-69)/12),at);if(end)o.frequency.exponentialRampToValueAtTime(440*2**((end-69)/12),at+duration);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(level,at+.025);g.gain.exponentialRampToValueAtTime(.0001,at+duration);o.connect(g);g.connect(bus);o.start(at);o.stop(at+duration+.01);o.onended=()=>{o.disconnect();g.disconnect()};}
 function scheduleMusic(){if(timer!==undefined)window.clearInterval(timer);timer=window.setInterval(()=>{if(!ctx||!music||ctx.state!=='running'||document.hidden)return;const at=ctx.currentTime+.03;
  if(game){const n=gameTunes[game][step%16],root=gameBass[game][Math.floor(step/4)%4];tone(n,at,.19,.13,music,'triangle');if(step%2===0)tone(root+(step%4===2?12:0),at,.23,.11,music,'sine');else tone(root+19,at,.12,.045,music,'sine');}
- else{const n=tunes[habitat][step%16];tone(n,at,.8,.12,music,'sine');if(step%4===0){const root=n||tunes[habitat][0];tone(root-12,at,2.1,.10,music,'sine');tone(root-5,at,1.8,.045,music,'triangle');}}step++;},game==='bubbles'?240:game==='toy'?285:habitat==='ocean'?650:520);}
+ else if(habitat==='festive'){const n=carol[step%carol.length];tone(n,at,.28,.13,music,'triangle');if(step%4===0)tone(48,at,.55,.07,music,'sine');}
+ else{const n=tunes[habitat][step%16];tone(n,at,.8,.12,music,'sine');if(step%4===0){const root=n||tunes[habitat][0];tone(root-12,at,2.1,.10,music,'sine');tone(root-5,at,1.8,.045,music,'triangle');}}step++;},game==='bubbles'?240:game==='toy'?285:habitat==='festive'?310:habitat==='ocean'?650:520);}
 export function setGameMusic(next:GameMusic){if(next===game)return;game=next;step=0;if(timer!==undefined)scheduleMusic();}
 export function unlockAudio(){try{if(!ctx){ctx=new AudioContext();music=ctx.createGain();fx=ctx.createGain();music.gain.value=musicVolume;fx.gain.value=fxVolume;music.connect(ctx.destination);fx.connect(ctx.destination);}if(ctx.state==='suspended')void ctx.resume().catch(()=>{});if(timer===undefined)scheduleMusic();}catch{/* Audio is optional. */}}
 export function setAudioVolumes(m:number,s:number){musicVolume=m;fxVolume=s;if(ctx&&music&&fx){music.gain.setTargetAtTime(m,ctx.currentTime,.08);fx.gain.setTargetAtTime(s,ctx.currentTime,.04);}}
