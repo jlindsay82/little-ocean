@@ -20,3 +20,11 @@ export function setAudioVolumes(m:number,s:number){musicVolume=m;fxVolume=s;if(c
 export function setAudioHabitat(h:Habitat){if(h!==habitat){habitat=h;if(!game){step=0;if(timer!==undefined)scheduleMusic();}}}
 export function playSound(sound:Sound){if(!ctx||!fx||ctx.state!=='running'||document.hidden)return;const at=ctx.currentTime+.01;effects[sound].forEach((n,i)=>tone(n,at+i*(sound==='adopt'?.14:.085),sound==='bite'?.12:.23,.13,fx!,sound==='bite'?'triangle':'sine',sound==='pop'?n-18:undefined));}
 export function stopAudio(){if(timer!==undefined){window.clearInterval(timer);timer=undefined;}if(ctx&&ctx.state==='running')void ctx.suspend().catch(()=>{});}
+
+// Three rounded, filtered vocal-like pulses with a short underwater echo.
+export function playSantaLaugh():boolean{
+ if(!ctx||!fx||ctx.state!=='running'||document.hidden)return false;
+ const audio=ctx,bus=fx;
+ for(let i=0;i<3;i++){const at=audio.currentTime+.03+i*.36;const voice=audio.createOscillator(),filter=audio.createBiquadFilter(),gain=audio.createGain(),echo=audio.createDelay(),wet=audio.createGain();voice.type='sawtooth';voice.frequency.setValueAtTime(115-i*7,at);voice.frequency.exponentialRampToValueAtTime(82-i*5,at+.28);filter.type='lowpass';filter.frequency.setValueAtTime(720,at);filter.Q.value=2;gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.19,at+.055);gain.gain.exponentialRampToValueAtTime(.0001,at+.29);echo.delayTime.value=.12;wet.gain.value=.28;voice.connect(filter);filter.connect(gain);gain.connect(bus);gain.connect(echo);echo.connect(wet);wet.connect(bus);voice.start(at);voice.stop(at+.31);voice.onended=()=>{window.setTimeout(()=>{voice.disconnect();filter.disconnect();gain.disconnect();echo.disconnect();wet.disconnect()},180)};}
+ return true;
+}
