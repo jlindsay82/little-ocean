@@ -9,7 +9,7 @@ import {habitats,species,speciesIds,type Habitat,type SpeciesId} from './engine/
 import {pixelSprite} from './pixel/sprites';
 import './pixel/pixel.css';
 import Christmas from './pixel/Christmas';
-import {christmasActive,giftReward,type ChristmasBiome} from './engine/christmas';
+import {christmasActive,giftReward,santaVisit,type ChristmasBiome} from './engine/christmas';
 const KEY='little-ocean-v2';
 type Collection=Partial<Record<SpeciesId,Creature>>;
 function load():Collection{
@@ -27,6 +27,7 @@ export default function App(){
  const [habitat,setHabitat]=useState<ChristmasBiome>('reef');
  const [now,setNow]=useState(()=>new Date());
  const [preview,setPreview]=useState(false);
+ const [giftChase,setGiftChase]=useState<{id:SpeciesId;point:ToyPoint}|null>(null);
  const festive=preview||christmasActive(now);
  useEffect(()=>{const t=window.setInterval(()=>setNow(new Date()),1000);return()=>window.clearInterval(t)},[]);
  useEffect(()=>{if(!festive&&habitat==='festive'){setHabitat('reef');setSelected('finn');setGame(null)}},[festive,habitat]);
@@ -59,13 +60,15 @@ export default function App(){
  const [babies,setBabies]=useState(false);
  const [hearts,setHearts]=useState(false);
  useEffect(()=>{setBabies(false);setHearts(false);if(!paired)return;const born=collection.nola?.adoptedAt??0;const delay=Math.max(0,born+10000-Date.now());let end:number|undefined;const timer=window.setTimeout(()=>{setBabies(true);if(delay>0){setHearts(true);end=window.setTimeout(()=>setHearts(false),4000)}},delay);return()=>{window.clearTimeout(timer);if(end!==undefined)window.clearTimeout(end)}},[paired,resetVersion]);
+ const visit=santaVisit(now,preview);
+ useEffect(()=>{setGiftChase(null);if(!festive||visit.biome!==habitat||game||discovery)return;let turn=0;const timer=window.setInterval(()=>{const gifts=Array.from(document.querySelectorAll<HTMLElement>('.christmas-gift'));const ids=visible.filter(id=>!paired||id!=='nola');if(!gifts.length||!ids.length){setGiftChase(null);return;}const gift=gifts[0];setGiftChase({id:ids[turn++%ids.length],point:{x:parseFloat(gift.style.left)+2,y:parseFloat(gift.style.top)+3}});},2500);return()=>window.clearInterval(timer)},[festive,visit.slot,habitat,game,discovery,visible.join(','),paired]);
  const next=speciesIds.find(id=>!collection[id]);
  return <main className="pixel" onPointerDownCapture={()=>{if(audio.enabled)unlockAudio()}} onKeyDownCapture={()=>{if(audio.enabled)unlockAudio()}}><header><h1>LITTLE OCEAN</h1><p>A little ocean of kindness</p></header>
  <details className="audio-settings"><summary>Sound settings</summary><button aria-pressed={audio.enabled} onClick={()=>{if(!audio.enabled)unlockAudio();setAudio(a=>({...a,enabled:!a.enabled}))}}>{audio.enabled?'Sound on':'Sound off'}</button><label> Music <input type="range" min="0" max="1" step=".05" value={audio.music} onChange={e=>setAudio(a=>({...a,music:Number(e.target.value)}))}/></label><label> Effects <input type="range" min="0" max="1" step=".05" value={audio.fx} onChange={e=>setAudio(a=>({...a,fx:Number(e.target.value)}))}/></label></details>
  <nav className="habitats" aria-label="Habitats">{(Object.keys(habitats) as Habitat[]).map(h=><button key={h} aria-pressed={habitat===h} onClick={()=>chooseHabitat(h)}>{habitats[h].name}</button>)}{festive&&<button className="festive-tab" aria-pressed={habitat==='festive'} onClick={()=>chooseHabitat('festive')}>Festive Lagoon</button>}</nav>
  <div key={resetVersion} className={'pixel-tank '+habitat+(festive?' christmas':'')} style={{backgroundColor:habitat==='festive'?'#164b62':habitats[habitat].color}}>
- <HabitatScene habitat={habitat==='festive'?'ocean':habitat}/>{festive&&<Christmas key={habitat+'-'+resetVersion} biome={habitat} now={now} preview={preview} onGift={(id,kind)=>{if(!collection[id])return;setCollection(prev=>prev[id]?{...prev,[id]:giftReward(prev[id]!,kind)}:prev);playSound('adopt');setMessage(collection[id]!.name+' opened a gift: '+(kind==='stars'?'5 friendship stars':kind==='candy cane'?'a candy cane!':'happiness boost!'))}}/>}
- {visible.filter(id=>!paired||id!=='nola').map((id,i)=><CreatureBehaviour key={id} id={id} name={collection[id]!.name} hungry={collection[id]!.nutrition<50} index={i} partner={id==='bubbles'&&paired?collection.nola:undefined} babies={babies} hearts={hearts} onPartnerPet={()=>interact('pet','nola')} selected={selected===id} chaseId={game==='bubbles'?chase?.id:undefined} toy={game==='toy'&&(selected===id||id==='bubbles'&&paired&&selected==='nola')?toy:game==='bubbles'&&(chase?.id===id||id==='bubbles'&&paired&&chase?.id==='nola')?chase?.point:undefined} effect={effect?.id===id||id==='bubbles'&&paired&&effect?.id==='nola'?effect??undefined:undefined} onPet={()=>interact('pet',id)}/>)}
+ <HabitatScene habitat={habitat==='festive'?'ocean':habitat}/>{festive&&<Christmas key={resetVersion} biome={habitat} now={now} preview={preview} onGift={(id,kind)=>{if(!collection[id])return;setCollection(prev=>prev[id]?{...prev,[id]:giftReward(prev[id]!,kind)}:prev);playSound('adopt');setMessage(collection[id]!.name+' opened a gift: '+(kind==='stars'?'5 friendship stars':kind==='candy cane'?'a candy cane!':'happiness boost!'))}}/>}
+ {visible.filter(id=>!paired||id!=='nola').map((id,i)=><CreatureBehaviour key={id} id={id} name={collection[id]!.name} hungry={collection[id]!.nutrition<50} index={i} partner={id==='bubbles'&&paired?collection.nola:undefined} babies={babies} hearts={hearts} onPartnerPet={()=>interact('pet','nola')} selected={selected===id} chaseId={game==='bubbles'?chase?.id:!game&&giftChase?.id===id?id:undefined} toy={game==='toy'&&(selected===id||id==='bubbles'&&paired&&selected==='nola')?toy:game==='bubbles'&&(chase?.id===id||id==='bubbles'&&paired&&chase?.id==='nola')?chase?.point:!game&&giftChase?.id===id?giftChase.point:undefined} effect={effect?.id===id||id==='bubbles'&&paired&&effect?.id==='nola'?effect??undefined:undefined} onPet={()=>interact('pet',id)}/>)}
  {game&&!discovery&&<Playtime key={game} game={game} players={visible} onChase={(id,point)=>setChase({id,point})} toy={toy} onToy={setToy} onReward={()=>{playSound('play');setCollection(prev=>prev[selected]?{...prev,[selected]:care(prev[selected]!,'play')}:prev);setMessage('Lovely playtime!')}} onClose={()=>setGame(null)}/>}
  {!visible.length&&<p className="empty-tank">A peaceful home for a new friend.</p>}
  {discovery&&<Discovery key={discovery} id={discovery} onAdopt={name=>adopt(discovery,name)} onClose={()=>setDiscovery(null)}/>}
