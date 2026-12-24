@@ -36,7 +36,7 @@ export default function App(){
  const [effect,setEffect]=useState<{action:Care;id:SpeciesId;seq:number}|null>(null);
  const [saveError,setSaveError]=useState(false);
  const [discovery,setDiscovery]=useState<SpeciesId|null>(null);
- useEffect(()=>{setAudioVolumes(audio.music,audio.fx);try{localStorage.setItem('little-ocean-audio',JSON.stringify(audio))}catch{}if(!audio.enabled)stopAudio();},[audio]);
+ useEffect(()=>{setAudioVolumes(audio.music,audio.fx);try{localStorage.setItem('little-ocean-audio',JSON.stringify(audio))}catch{}if(audio.enabled)unlockAudio();else stopAudio();},[audio]);
  useEffect(()=>{setAudioHabitat(habitat)},[habitat]);
  useEffect(()=>{setGameMusic(game)},[game]);
  useEffect(()=>()=>stopAudio(),[]);
