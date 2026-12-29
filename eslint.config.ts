@@ -36,7 +36,16 @@ export default defineConfig([
   },
   {
     rules: {
-      'no-unused-vars': 'warn',
+      // Base rule is TS-unaware (flags type-signature param names); defer to the typescript-eslint version.
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
+        },
+      ],
       'arrow-body-style': ['error', 'always'],
     },
   },
