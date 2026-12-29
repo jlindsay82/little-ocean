@@ -1,0 +1,14 @@
+# Build output
+dist/
+release/
+
+# Dependencies
+node_modules/
+
+# Coverage and test artifacts
+coverage/
+playwright-report/
+test-results/
+
+# Lockfiles
+package-lock.json
