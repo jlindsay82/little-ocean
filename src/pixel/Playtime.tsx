@@ -28,15 +28,15 @@ export default function Playtime({
     [],
   );
   const [friendPops, setFriendPops] = useState(0);
-  const host = useRef<HTMLDivElement>(null),
+  const hostRef = useRef<HTMLDivElement>(null),
     goneRef = useRef<number[]>([]),
-    serial = useRef(0),
-    turn = useRef(0);
-  const latest = useRef({ onChase, onReward, players });
-  latest.current = { onChase, onReward, players };
+    serialRef = useRef(0),
+    turnRef = useRef(0);
+  const latestRef = useRef({ onChase, onReward, players });
+  latestRef.current = { onChase, onReward, players };
   const colors = ['#d68edc', '#76e5d2', '#ffd284'];
   function locate(i: number) {
-    const el = host.current,
+    const el = hostRef.current,
       b = el?.querySelector<HTMLElement>('[data-bubble="' + i + '"]');
     if (!el || !b) return;
     const r = el.getBoundingClientRect(),
@@ -50,20 +50,20 @@ export default function Playtime({
     if (game !== 'bubbles') return;
     let chase: number | undefined;
     const timer = window.setInterval(() => {
-      const ids = latest.current.players;
+      const ids = latestRef.current.players;
       if (!ids.length) return;
       const i = [0, 1, 2, 3, 4].find((n) => {return !goneRef.current.includes(n)});
       if (i === undefined) return;
       const point = locate(i);
       if (!point) return;
-      const id = ids[turn.current++ % ids.length];
+      const id = ids[turnRef.current++ % ids.length];
       setTargetBubble(i);
-      latest.current.onChase(id, point);
+      latestRef.current.onChase(id, point);
       chase = window.setTimeout(() => {
         setTargetBubble(null);
         if (goneRef.current.includes(i)) return;
-        const bubble = host.current?.querySelector('[data-bubble="' + i + '"]'),
-          creature = host.current?.parentElement?.querySelector(
+        const bubble = hostRef.current?.querySelector('[data-bubble="' + i + '"]'),
+          creature = hostRef.current?.parentElement?.querySelector(
             id === 'nola'
               ? '[data-creature="nola"] img'
               : '[data-creature="' + id + '"] > .sprite-button img',
@@ -84,6 +84,8 @@ export default function Playtime({
       window.clearInterval(timer);
       window.clearTimeout(chase);
     };
+    // `pop` is recreated each render; the effect reads live state through refs instead.
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [game, round]);
   function move(e: PointerEvent<HTMLDivElement>) {
     const r = e.currentTarget.getBoundingClientRect();
@@ -97,7 +99,7 @@ export default function Playtime({
     const point = locate(i);
     if (point)
       setSplashes((s) =>
-        {return [...s, { id: ++serial.current, ...point, color: colors[i % 3] }].slice(-20)},
+        {return [...s, { id: ++serialRef.current, ...point, color: colors[i % 3] }].slice(-20)},
       );
     playSound('pop');
     const next = [...goneRef.current, i];
@@ -106,7 +108,7 @@ export default function Playtime({
     setPopped((n) => {return n + 1});
     if (friend) setFriendPops((n) => {return n + 1});
     if (next.length === 5) {
-      latest.current.onReward();
+      latestRef.current.onReward();
       setRound((n) => {return n + 1});
       goneRef.current = [];
       setGone([]);
@@ -114,7 +116,7 @@ export default function Playtime({
   }
   return (
     <div
-      ref={host}
+      ref={hostRef}
       className={'playtime game-' + game}
       onPointerDown={
         game === 'toy'

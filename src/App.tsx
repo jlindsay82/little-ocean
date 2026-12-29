@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   unlockAudio,
   stopAudio,
@@ -50,7 +50,9 @@ function load(): Collection {
       ].every(Number.isFinite)
     )
       return { finn: advance(legacy, Date.now()) };
-  } catch {}
+  } catch {
+    /* ignore corrupt or unavailable saved data */
+  }
   return { finn: newCreature() };
 }
 export default function App() {
@@ -63,7 +65,9 @@ export default function App() {
           music: Math.max(0, Math.min(1, a.music)),
           fx: Math.max(0, Math.min(1, a.fx)),
         };
-    } catch {}
+    } catch {
+      /* ignore corrupt or unavailable saved audio settings */
+    }
     return { enabled: true, music: 0.25, fx: 0.45 };
   });
   const [resetVersion, setResetVersion] = useState(0);
@@ -81,11 +85,14 @@ export default function App() {
     return () => {return window.clearInterval(t)};
   }, []);
   useEffect(() => {
+    // Correct an invalid state combination once the festive window closes.
+    /* eslint-disable @eslint-react/set-state-in-effect */
     if (!festive && habitat === 'festive') {
       setHabitat('reef');
       setSelected('finn');
       setGame(null);
     }
+    /* eslint-enable @eslint-react/set-state-in-effect */
   }, [festive, habitat]);
   const [selected, setSelected] = useState<SpeciesId>('finn');
   const [message, setMessage] = useState('Welcome to your little ocean!');
@@ -96,7 +103,9 @@ export default function App() {
     setAudioVolumes(audio.music, audio.fx);
     try {
       localStorage.setItem('little-ocean-audio', JSON.stringify(audio));
-    } catch {}
+    } catch {
+      /* ignore storage write failures (e.g. quota or private mode) */
+    }
     if (audio.enabled) unlockAudio();
     else stopAudio();
   }, [audio]);
@@ -108,16 +117,21 @@ export default function App() {
   }, [game]);
   useEffect(() => {return () => {return stopAudio()}}, []);
   const creature = collection[selected];
-  const visible = speciesIds.filter(
-    (id) => {return collection[id] && (habitat === 'festive' || species[id].habitat === habitat)},
-  );
+  const visible = useMemo(() => {
+    return speciesIds.filter(
+      (id) => {return collection[id] && (habitat === 'festive' || species[id].habitat === habitat)},
+    );
+  }, [collection, habitat]);
   useEffect(() => {
+    // Persisting to storage and flagging the outcome; identical values bail out without a re-render.
+    /* eslint-disable @eslint-react/set-state-in-effect */
     try {
       localStorage.setItem(KEY, JSON.stringify(collection));
       setSaveError(false);
     } catch {
       setSaveError(true);
     }
+    /* eslint-enable @eslint-react/set-state-in-effect */
   }, [collection]);
   useEffect(() => {
     const timer = setInterval(
@@ -190,14 +204,17 @@ export default function App() {
     setMessage('Welcome, ' + name + '!');
   }
   const paired = !!collection.bubbles && !!collection.nola;
+  const nolaAdoptedAt = collection.nola?.adoptedAt ?? 0;
   const [babies, setBabies] = useState(false);
   const [hearts, setHearts] = useState(false);
   useEffect(() => {
+    // Intentional reset before the birth timer re-establishes the real values.
+    /* eslint-disable-next-line @eslint-react/set-state-in-effect */
     setBabies(false);
+    /* eslint-disable-next-line @eslint-react/set-state-in-effect */
     setHearts(false);
     if (!paired) return;
-    const born = collection.nola?.adoptedAt ?? 0;
-    const delay = Math.max(0, born + 10000 - Date.now());
+    const delay = Math.max(0, nolaAdoptedAt + 10000 - Date.now());
     let end: number | undefined;
     const timer = window.setTimeout(() => {
       setBabies(true);
@@ -210,9 +227,11 @@ export default function App() {
       window.clearTimeout(timer);
       if (end !== undefined) window.clearTimeout(end);
     };
-  }, [paired, resetVersion]);
+  }, [paired, nolaAdoptedAt, resetVersion]);
   const visit = santaVisit(now, preview);
   useEffect(() => {
+    // Intentional reset before the interval re-establishes the gift chase.
+    /* eslint-disable-next-line @eslint-react/set-state-in-effect */
     setGiftChase(null);
     if (!festive || visit.biome !== habitat || game || discovery) return;
     let turn = 0;
@@ -230,7 +249,7 @@ export default function App() {
       });
     }, 2500);
     return () => {return window.clearInterval(timer)};
-  }, [festive, visit.slot, habitat, game, discovery, visible.join(','), paired]);
+  }, [festive, visit.slot, visit.biome, habitat, game, discovery, visible, paired]);
   const next = speciesIds.find((id) => {return !collection[id]});
   return (
     <main

@@ -159,6 +159,8 @@ export default function AnimatedCreature({
       if (!media.matches && !resting)
         timer = window.setInterval(() => {return setPhase((p) => {return (p + 1) % 4})}, timing[id]);
     }
+    // `sync` resets to frame 0 synchronously; intentional on mount and on media/resting change.
+    /* eslint-disable-next-line @eslint-react/set-state-in-effect */
     sync();
     media.addEventListener('change', sync);
     return () => {

@@ -12,11 +12,11 @@ export default function Aquarium({
   onPet: () => void;
   controls: { current: AquariumHandle | null };
 }) {
-  const host = useRef<HTMLDivElement>(null);
-  const pet = useRef(onPet);
-  pet.current = onPet;
+  const hostRef = useRef<HTMLDivElement>(null);
+  const petRef = useRef(onPet);
+  petRef.current = onPet;
   useEffect(() => {
-    const el = host.current!;
+    const el = hostRef.current!;
     const app = new Application();
     let disposed = false,
       ready = false;
@@ -75,7 +75,7 @@ export default function Aquarium({
       fish.addChild(g);
       fish.eventMode = 'static';
       fish.cursor = 'pointer';
-      fish.on('pointertap', () => {return pet.current()});
+      fish.on('pointertap', () => {return petRef.current()});
       app.stage.addChild(fish);
       type Particle = { g: Graphics; age: number; life: number; vx: number; vy: number };
       const particles: Particle[] = [];
@@ -281,5 +281,5 @@ export default function Aquarium({
       if (ready) app.destroy(true, { children: true });
     };
   }, [controls]);
-  return <div className="tank" ref={host} aria-label="Animated aquarium with Finn the clownfish" />;
+  return <div className="tank" ref={hostRef} aria-label="Animated aquarium with Finn the clownfish" />;
 }

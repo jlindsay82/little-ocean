@@ -20,11 +20,11 @@ export default function Christmas({
   onGift: (id: SpeciesId, kind: GiftKind) => void;
 }) {
   const visit = santaVisit(now, preview),
-    host = useRef<HTMLDivElement>(null);
+    hostRef = useRef<HTMLDivElement>(null);
   const [opened, setOpened] = useState<string[]>([]);
-  const seen = useRef(new Set<string>());
-  const latest = useRef(onGift);
-  latest.current = onGift;
+  const seenRef = useRef(new Set<string>());
+  const latestRef = useRef(onGift);
+  latestRef.current = onGift;
   // Deliver three batches per visit, even if an earlier gift remains unopened.
   const [delivery, setDelivery] = useState<{ slot: number; batch: number }>({ slot: -1, batch: 0 });
   const batch = delivery.slot === visit.slot ? delivery.batch : 0;
@@ -37,14 +37,14 @@ export default function Christmas({
     );
     return () => {return window.clearTimeout(timer)};
   }, [visit.slot, visit.biome, biome, batch, batchDone]);
-  const heard = useRef(new Set<string>());
+  const heardRef = useRef(new Set<string>());
   useEffect(() => {
     if (visit.biome !== biome) return;
     const key = visit.slot + '-' + batch;
-    if (heard.current.has(key)) return;
+    if (heardRef.current.has(key)) return;
     const timer = window.setInterval(() => {
       if (playSantaLaugh()) {
-        heard.current.add(key);
+        heardRef.current.add(key);
         window.clearInterval(timer);
       }
     }, 100);
@@ -73,11 +73,11 @@ export default function Christmas({
   useEffect(() => {
     if (visit.biome !== biome) return;
     const timer = window.setInterval(() => {
-      const root = host.current;
+      const root = hostRef.current;
       if (!root) return;
       for (const gift of root.querySelectorAll<HTMLElement>('[data-gift]')) {
         const key = gift.dataset.gift!;
-        if (seen.current.has(key)) continue;
+        if (seenRef.current.has(key)) continue;
         const g = gift.getBoundingClientRect();
         for (const sprite of root.parentElement!.querySelectorAll<HTMLElement>('[data-creature]')) {
           const img =
@@ -86,10 +86,10 @@ export default function Christmas({
           if (!img) continue;
           const r = img.getBoundingClientRect();
           if (r.right >= g.left && r.left <= g.right && r.bottom >= g.top && r.top <= g.bottom) {
-            seen.current.add(key);
+            seenRef.current.add(key);
             setOpened((old) => {return [...old.slice(-30), key]});
             const kinds: GiftKind[] = ['stars', 'candy cane', 'happiness'];
-            latest.current(
+            latestRef.current(
               sprite.dataset.creature as SpeciesId,
               kinds[Math.floor(Math.random() * 3)],
             );
@@ -101,7 +101,7 @@ export default function Christmas({
     return () => {return window.clearInterval(timer)};
   }, [biome, visit.slot, visit.biome]);
   return (
-    <div ref={host} className="christmas-layer" aria-hidden="true">
+    <div ref={hostRef} className="christmas-layer" aria-hidden="true">
       <div className="festive-lights">
         {Array.from({ length: 18 }, (_, i) => {return (
           <i
@@ -129,7 +129,7 @@ export default function Christmas({
           ].map(([x, y], i) => {return (
             <rect
               className="tree-light"
-              key={i}
+              key={x + '-' + y}
               x={x}
               y={y}
               width="4"

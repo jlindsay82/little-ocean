@@ -44,15 +44,15 @@ export default function CreatureBehaviour({
   const [facing, setFacing] = useState(1);
   const [target, setTarget] = useState({ left: 0, top: 0 });
   const [position, setPosition] = useState<{ left: number; top: number } | null>(null);
-  const host = useRef<HTMLDivElement>(null);
-  const statusLabel = useRef<HTMLElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const statusLabelRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!selected) return;
     let frame = 0;
     let previous = 0;
     const sync = () => {
-      const el = host.current,
-        label = statusLabel.current;
+      const el = hostRef.current,
+        label = statusLabelRef.current;
       if (el && label) {
         const transform = getComputedStyle(el).transform;
         const direction =
@@ -67,7 +67,7 @@ export default function CreatureBehaviour({
     frame = requestAnimationFrame(sync);
     return () => {return cancelAnimationFrame(frame)};
   }, [selected]);
-  const last = useRef<number | undefined>(effect?.seq);
+  const lastRef = useRef<number | undefined>(effect?.seq);
   useEffect(() => {
     if (reaction) return;
     const timer = window.setTimeout(
@@ -81,20 +81,23 @@ export default function CreatureBehaviour({
   }, [id, mood, reaction, tick]);
   useEffect(() => {
     if (!effect) {
+      // Intentional reset when there is no active care effect.
+      /* eslint-disable @eslint-react/set-state-in-effect */
       setReaction(undefined);
       setFood(null);
       setPosition(null);
+      /* eslint-enable @eslint-react/set-state-in-effect */
       return;
     }
-    if (last.current === effect.seq) return;
-    last.current = effect.seq;
+    if (lastRef.current === effect.seq) return;
+    lastRef.current = effect.seq;
     setMood('happy');
     setReaction(effect.action);
     const timers: number[] = [];
     setFood(null);
     setPosition(null);
     if (effect.action === 'feed') {
-      const el = host.current,
+      const el = hostRef.current,
         parent = el?.parentElement;
       if (el && parent) {
         const r = el.getBoundingClientRect(),
@@ -107,6 +110,7 @@ export default function CreatureBehaviour({
         const direction = r.left + r.width / 2 < p.left + p.width / 2 === u >= 0.5 ? 1 : -1;
         setFacing(direction);
         timers.push(
+          // eslint-disable-next-line @eslint-react/web-api-no-leaked-timeout -- pushed to `timers`, cleared in the effect cleanup below
           window.setTimeout(
             () =>
               {return setPosition({
@@ -123,6 +127,7 @@ export default function CreatureBehaviour({
           ),
         );
         timers.push(
+          // eslint-disable-next-line @eslint-react/web-api-no-leaked-timeout -- pushed to `timers`, cleared in the effect cleanup below
           window.setTimeout(() => {
             const img = el.querySelector(
               effect.id === 'nola' ? '.axolotl-partner img' : '.sprite-button img',
@@ -139,6 +144,7 @@ export default function CreatureBehaviour({
             setFood('bite');
           }, 3900),
         );
+        // eslint-disable-next-line @eslint-react/web-api-no-leaked-timeout -- pushed to `timers`, cleared in the effect cleanup below
         timers.push(window.setTimeout(() => {return setFood(null)}, 4650));
       }
     }
@@ -154,17 +160,19 @@ export default function CreatureBehaviour({
       window.clearTimeout(timer);
       timers.forEach((t) => {return window.clearTimeout(t)});
     };
+    // Deliberately keyed on `seq` only: this runs exactly once per care action.
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [effect?.seq]);
   const following = !!toy && (!reaction || !!chaseId);
   const chaseButton =
     chaseId &&
-    host.current?.querySelector<HTMLElement>(
+    hostRef.current?.querySelector<HTMLElement>(
       chaseId === 'nola' && partner ? '.axolotl-partner' : '.sprite-button',
     );
   const chaseOffset = chaseButton ? chaseButton.offsetLeft + chaseButton.offsetWidth / 2 : 65;
   const chaseVertical =
-    chaseButton && host.current
-      ? chaseButton.offsetTop + chaseButton.offsetHeight / 2 - host.current.offsetHeight / 2
+    chaseButton && hostRef.current
+      ? chaseButton.offsetTop + chaseButton.offsetHeight / 2 - hostRef.current.offsetHeight / 2
       : 0;
   const status =
     reaction === 'feed'
@@ -217,7 +225,7 @@ export default function CreatureBehaviour({
         </span>
       )}
       <div
-        ref={host}
+        ref={hostRef}
         data-creature={id}
         className={
           'swimmer swimmer-' +
@@ -290,7 +298,7 @@ export default function CreatureBehaviour({
           ) : null}
         </button>
         {selected && (
-          <small ref={statusLabel} className="creature-status">
+          <small ref={statusLabelRef} className="creature-status">
             {status}
           </small>
         )}
