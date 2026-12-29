@@ -10,7 +10,7 @@ test('discover, persist and reset a friend', async ({ page }) => {
   await page.reload();
   await expect(page.getByText('Friends · 2/9')).toBeVisible();
   await page.getByText('Game settings', { exact: true }).click();
-  page.once('dialog', (dialog) => dialog.accept());
+  page.once('dialog', (dialog) => {return dialog.accept()});
   await page.getByRole('button', { name: 'Reset Game' }).click();
   await expect(page.getByText('Friends · 1/9')).toBeVisible();
   await page.reload();

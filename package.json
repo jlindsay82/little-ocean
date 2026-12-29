@@ -14,7 +14,8 @@
     "format:check": "prettier --check .",
     "build:desktop": "tsc --noEmit && vite build --base ./",
     "dist": "npm run build:desktop && electron-builder --win --x64",
-    "lint": "eslint"
+    "lint": "eslint",
+    "lint:fix": "eslint --fix"
   },
   "dependencies": {
     "pixi.js": "^8.6.0",

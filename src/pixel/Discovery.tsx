@@ -57,12 +57,12 @@ export default function Discovery({
             <>
               <p>{greetings[id]}</p>
               <label>
-                Name <input value={name} maxLength={24} onChange={(e) => setName(e.target.value)} />
+                Name <input value={name} maxLength={24} onChange={(e) => {return setName(e.target.value)}} />
               </label>
-              <button onClick={() => setStage('welcome')}>Welcome friend</button>
+              <button onClick={() => {return setStage('welcome')}}>Welcome friend</button>
             </>
           ) : (
-            <button onClick={() => onAdopt(name.trim() || species[id].name)}>Enter aquarium</button>
+            <button onClick={() => {return onAdopt(name.trim() || species[id].name)}}>Enter aquarium</button>
           )}
         </>
       )}

@@ -65,7 +65,7 @@ export default function CreatureBehaviour({
       frame = requestAnimationFrame(sync);
     };
     frame = requestAnimationFrame(sync);
-    return () => cancelAnimationFrame(frame);
+    return () => {return cancelAnimationFrame(frame)};
   }, [selected]);
   const last = useRef<number | undefined>(effect?.seq);
   useEffect(() => {
@@ -73,11 +73,11 @@ export default function CreatureBehaviour({
     const timer = window.setTimeout(
       () => {
         setMood(chooseMood(id, Math.random()));
-        setTick((t) => t + 1);
+        setTick((t) => {return t + 1});
       },
       moodDuration(mood, Math.random()),
     );
-    return () => window.clearTimeout(timer);
+    return () => {return window.clearTimeout(timer)};
   }, [id, mood, reaction, tick]);
   useEffect(() => {
     if (!effect) {
@@ -109,7 +109,7 @@ export default function CreatureBehaviour({
         timers.push(
           window.setTimeout(
             () =>
-              setPosition({
+              {return setPosition({
                 left: Math.max(
                   0,
                   Math.min(
@@ -118,7 +118,7 @@ export default function CreatureBehaviour({
                   ),
                 ),
                 top: p.height * 0.5 + b.height * 0.5 - b.height * 0.62,
-              }),
+              })},
             900,
           ),
         );
@@ -139,7 +139,7 @@ export default function CreatureBehaviour({
             setFood('bite');
           }, 3900),
         );
-        timers.push(window.setTimeout(() => setFood(null), 4650));
+        timers.push(window.setTimeout(() => {return setFood(null)}, 4650));
       }
     }
     const timer = window.setTimeout(
@@ -152,7 +152,7 @@ export default function CreatureBehaviour({
     );
     return () => {
       window.clearTimeout(timer);
-      timers.forEach((t) => window.clearTimeout(t));
+      timers.forEach((t) => {return window.clearTimeout(t)});
     };
   }, [effect?.seq]);
   const following = !!toy && (!reaction || !!chaseId);
@@ -244,18 +244,18 @@ export default function CreatureBehaviour({
               />
             </button>
             {babies &&
-              [0, 1, 2].map((i) => (
+              [0, 1, 2].map((i) => {return (
                 <span key={i} className={'axolotl-baby baby-' + i}>
                   <AnimatedCreature id={i === 1 ? 'nola' : 'bubbles'} resting={mood === 'rest'} />
                 </span>
-              ))}
+              )})}
             {hearts && (
               <div className="family-hearts" aria-label="Three babies arrived!">
-                {[0, 1, 2, 3, 4].map((i) => (
+                {[0, 1, 2, 3, 4].map((i) => {return (
                   <span key={i} style={{ animationDelay: i * 0.25 + 's', left: 20 + i * 14 + '%' }}>
                     ♥
                   </span>
-                ))}
+                )})}
               </div>
             )}
           </div>

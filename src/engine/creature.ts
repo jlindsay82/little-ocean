@@ -9,7 +9,7 @@ export interface Creature {
   updatedAt: number;
 }
 export type Care = 'feed' | 'pet' | 'clean' | 'play';
-export const newCreature = (now = Date.now()): Creature => ({
+export const newCreature = (now = Date.now()): Creature => {return {
   id: 'finn',
   name: 'Finn',
   health: 90,
@@ -17,7 +17,7 @@ export const newCreature = (now = Date.now()): Creature => ({
   happiness: 80,
   friendship: 0,
   updatedAt: now,
-});
+}};
 export function advance(c: Creature, now: number): Creature {
   const hours = Math.min(24, Math.max(0, (now - c.updatedAt) / 3600000));
   return {

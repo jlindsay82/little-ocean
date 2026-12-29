@@ -106,12 +106,12 @@ const finnPalette = [
 const finnAsset = (() => {
   const rects = finnRows
     .flatMap((row, y) =>
-      [...row].map((c, x) => {
+      {return [...row].map((c, x) => {
         const i = c.charCodeAt(0) - 65;
         return i >= 0 && i < finnPalette.length
           ? '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + finnPalette[i] + '"/>'
           : '';
-      }),
+      })},
     )
     .join('');
   return (

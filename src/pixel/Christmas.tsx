@@ -28,14 +28,14 @@ export default function Christmas({
   // Deliver three batches per visit, even if an earlier gift remains unopened.
   const [delivery, setDelivery] = useState<{ slot: number; batch: number }>({ slot: -1, batch: 0 });
   const batch = delivery.slot === visit.slot ? delivery.batch : 0;
-  const batchDone = [0, 1, 2].every((i) => opened.includes(visit.slot + '-' + (batch * 3 + i)));
+  const batchDone = [0, 1, 2].every((i) => {return opened.includes(visit.slot + '-' + (batch * 3 + i))});
   useEffect(() => {
     if (visit.biome !== biome || batch >= 2) return;
     const timer = window.setTimeout(
-      () => setDelivery({ slot: visit.slot, batch: batch + 1 }),
+      () => {return setDelivery({ slot: visit.slot, batch: batch + 1 })},
       batchDone ? 1500 : 20000,
     );
-    return () => window.clearTimeout(timer);
+    return () => {return window.clearTimeout(timer)};
   }, [visit.slot, visit.biome, biome, batch, batchDone]);
   const heard = useRef(new Set<string>());
   useEffect(() => {
@@ -48,7 +48,7 @@ export default function Christmas({
         window.clearInterval(timer);
       }
     }, 100);
-    return () => window.clearInterval(timer);
+    return () => {return window.clearInterval(timer)};
   }, [visit.slot, visit.biome, biome, batch]);
   const positions = [
     [
@@ -69,7 +69,7 @@ export default function Christmas({
   ];
   const gifts = positions
     .slice(0, batch + 1)
-    .flatMap((set, n) => set.map((g, i) => ({ ...g, key: visit.slot + '-' + (n * 3 + i) })));
+    .flatMap((set, n) => {return set.map((g, i) => {return { ...g, key: visit.slot + '-' + (n * 3 + i) }})});
   useEffect(() => {
     if (visit.biome !== biome) return;
     const timer = window.setInterval(() => {
@@ -87,7 +87,7 @@ export default function Christmas({
           const r = img.getBoundingClientRect();
           if (r.right >= g.left && r.left <= g.right && r.bottom >= g.top && r.top <= g.bottom) {
             seen.current.add(key);
-            setOpened((old) => [...old.slice(-30), key]);
+            setOpened((old) => {return [...old.slice(-30), key]});
             const kinds: GiftKind[] = ['stars', 'candy cane', 'happiness'];
             latest.current(
               sprite.dataset.creature as SpeciesId,
@@ -98,12 +98,12 @@ export default function Christmas({
         }
       }
     }, 150);
-    return () => window.clearInterval(timer);
+    return () => {return window.clearInterval(timer)};
   }, [biome, visit.slot, visit.biome]);
   return (
     <div ref={host} className="christmas-layer" aria-hidden="true">
       <div className="festive-lights">
-        {Array.from({ length: 18 }, (_, i) => (
+        {Array.from({ length: 18 }, (_, i) => {return (
           <i
             key={i}
             style={{
@@ -111,7 +111,7 @@ export default function Christmas({
               animationDelay: i * 0.24 + 's',
             }}
           />
-        ))}
+        )})}
       </div>
       <div className={'christmas-tree tree-' + biome}>
         <svg viewBox="0 0 64 88" shapeRendering="crispEdges">
@@ -126,7 +126,7 @@ export default function Christmas({
             [15, 61],
             [32, 57],
             [49, 63],
-          ].map(([x, y], i) => (
+          ].map(([x, y], i) => {return (
             <rect
               className="tree-light"
               key={i}
@@ -137,7 +137,7 @@ export default function Christmas({
               fill={['#ff7777', '#ffe46b', '#75dfff'][i % 3]}
               style={{ animationDelay: i * 0.4 + 's' }}
             />
-          ))}
+          )})}
         </svg>
       </div>
       {visit.biome === biome && (

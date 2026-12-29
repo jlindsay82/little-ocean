@@ -2,19 +2,19 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import App from './App';
-vi.mock('./engine/audio', () => ({
+vi.mock('./engine/audio', () => {return {
   unlockAudio: vi.fn(),
   stopAudio: vi.fn(),
   setAudioVolumes: vi.fn(),
   setAudioHabitat: vi.fn(),
   setGameMusic: vi.fn(),
   playSound: vi.fn(),
-}));
+}});
 beforeEach(() => {
   localStorage.clear();
   vi.stubGlobal(
     'matchMedia',
-    vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
+    vi.fn(() => {return { matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }}),
   );
 });
 afterEach(() => {

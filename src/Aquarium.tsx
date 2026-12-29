@@ -75,7 +75,7 @@ export default function Aquarium({
       fish.addChild(g);
       fish.eventMode = 'static';
       fish.cursor = 'pointer';
-      fish.on('pointertap', () => pet.current());
+      fish.on('pointertap', () => {return pet.current()});
       app.stage.addChild(fish);
       type Particle = { g: Graphics; age: number; life: number; vx: number; vy: number };
       const particles: Particle[] = [];

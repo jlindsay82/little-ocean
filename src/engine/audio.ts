@@ -58,10 +58,10 @@ const carols = [
   },
 ];
 const carol = carols[0].notes;
-const carolCycle = carols.flatMap((song) => [
-  ...song.notes.map((note, i) => ({ note, root: song.root, beat: i })),
-  ...Array.from({ length: 6 }, () => ({ note: 0, root: 0, beat: 1 })),
-]);
+const carolCycle = carols.flatMap((song) => {return [
+  ...song.notes.map((note, i) => {return { note, root: song.root, beat: i }}),
+  ...Array.from({ length: 6 }, () => {return { note: 0, root: 0, beat: 1 }}),
+]});
 const tunes: Record<Habitat, number[]> = {
   festive: carol,
   reef: [60, 64, 67, 72, 69, 67, 64, 62, 60, 64, 67, 74, 72, 67, 64, 0],
@@ -189,7 +189,7 @@ export function playSound(sound: Sound) {
   if (!ctx || !fx || ctx.state !== 'running' || document.hidden) return;
   const at = ctx.currentTime + 0.01;
   effects[sound].forEach((n, i) =>
-    tone(
+    {return tone(
       n,
       at + i * (sound === 'adopt' ? 0.14 : 0.085),
       sound === 'bite' ? 0.12 : 0.23,
@@ -197,7 +197,7 @@ export function playSound(sound: Sound) {
       fx!,
       sound === 'bite' ? 'triangle' : 'sine',
       sound === 'pop' ? n - 18 : undefined,
-    ),
+    )},
   );
 }
 export function stopAudio() {
@@ -216,8 +216,8 @@ export function playSantaLaugh(): boolean {
   if (typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined') {
     const voices = speechSynthesis
       .getVoices()
-      .filter((v) => v.localService && v.lang.toLowerCase().startsWith('en'));
-    const voice = voices.find((v) => /david|george|mark|daniel|male/i.test(v.name)) ?? voices[0];
+      .filter((v) => {return v.localService && v.lang.toLowerCase().startsWith('en')});
+    const voice = voices.find((v) => {return /david|george|mark|daniel|male/i.test(v.name)}) ?? voices[0];
     if (voice) {
       const utterance = new SpeechSynthesisUtterance('Ho! Ho! Ho!');
       utterance.voice = voice;
@@ -263,7 +263,7 @@ export function playSantaLaugh(): boolean {
     source.onended = () => {
       window.setTimeout(() => {
         source.disconnect();
-        filters.forEach((f) => f.disconnect());
+        filters.forEach((f) => {return f.disconnect()});
         gain.disconnect();
         echo.disconnect();
         wet.disconnect();

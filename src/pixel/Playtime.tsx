@@ -52,7 +52,7 @@ export default function Playtime({
     const timer = window.setInterval(() => {
       const ids = latest.current.players;
       if (!ids.length) return;
-      const i = [0, 1, 2, 3, 4].find((n) => !goneRef.current.includes(n));
+      const i = [0, 1, 2, 3, 4].find((n) => {return !goneRef.current.includes(n)});
       if (i === undefined) return;
       const point = locate(i);
       if (!point) return;
@@ -97,17 +97,17 @@ export default function Playtime({
     const point = locate(i);
     if (point)
       setSplashes((s) =>
-        [...s, { id: ++serial.current, ...point, color: colors[i % 3] }].slice(-20),
+        {return [...s, { id: ++serial.current, ...point, color: colors[i % 3] }].slice(-20)},
       );
     playSound('pop');
     const next = [...goneRef.current, i];
     goneRef.current = next;
     setGone(next);
-    setPopped((n) => n + 1);
-    if (friend) setFriendPops((n) => n + 1);
+    setPopped((n) => {return n + 1});
+    if (friend) setFriendPops((n) => {return n + 1});
     if (next.length === 5) {
       latest.current.onReward();
-      setRound((n) => n + 1);
+      setRound((n) => {return n + 1});
       goneRef.current = [];
       setGone([]);
     }
@@ -154,7 +154,7 @@ export default function Playtime({
       </div>
       {game === 'bubbles' ? (
         Array.from({ length: 5 }, (_, i) =>
-          gone.includes(i) ? null : (
+          {return gone.includes(i) ? null : (
             <button
               key={round + '-' + i}
               data-bubble={i}
@@ -167,11 +167,11 @@ export default function Playtime({
                 animationPlayState: targetBubble === i ? 'paused' : 'running',
                 backgroundColor: ['#d68edc', '#76e5d2', '#ffd284'][i % 3],
               }}
-              onClick={() => pop(i)}
+              onClick={() => {return pop(i)}}
             >
               ✧
             </button>
-          ),
+          )},
         )
       ) : (
         <>
@@ -193,15 +193,15 @@ export default function Playtime({
           </button>
         </>
       )}
-      {splashes.map((s) => (
+      {splashes.map((s) => {return (
         <span
           key={s.id}
           className="bubble-splash"
           style={{ left: s.x + '%', top: s.y + '%', color: s.color }}
-          onAnimationEnd={() => setSplashes((old) => old.filter((v) => v.id !== s.id))}
+          onAnimationEnd={() => {return setSplashes((old) => {return old.filter((v) => {return v.id !== s.id})})}}
           aria-hidden="true"
         >
-          {Array.from({ length: 8 }, (_, i) => (
+          {Array.from({ length: 8 }, (_, i) => {return (
             <i
               key={i}
               style={
@@ -211,9 +211,9 @@ export default function Playtime({
                 } as CSSProperties
               }
             />
-          ))}
+          )})}
         </span>
-      ))}
+      )})}
     </div>
   );
 }

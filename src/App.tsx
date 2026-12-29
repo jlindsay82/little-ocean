@@ -72,13 +72,13 @@ export default function App() {
   const [toy, setToy] = useState<ToyPoint>({ x: 50, y: 50 });
   const [collection, setCollection] = useState(load);
   const [habitat, setHabitat] = useState<ChristmasBiome>('reef');
-  const [now, setNow] = useState(() => new Date());
+  const [now, setNow] = useState(() => {return new Date()});
   const [preview, setPreview] = useState(false);
   const [giftChase, setGiftChase] = useState<{ id: SpeciesId; point: ToyPoint } | null>(null);
   const festive = preview || christmasActive(now);
   useEffect(() => {
-    const t = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(t);
+    const t = window.setInterval(() => {return setNow(new Date())}, 1000);
+    return () => {return window.clearInterval(t)};
   }, []);
   useEffect(() => {
     if (!festive && habitat === 'festive') {
@@ -106,10 +106,10 @@ export default function App() {
   useEffect(() => {
     setGameMusic(game);
   }, [game]);
-  useEffect(() => () => stopAudio(), []);
+  useEffect(() => {return () => {return stopAudio()}}, []);
   const creature = collection[selected];
   const visible = speciesIds.filter(
-    (id) => collection[id] && (habitat === 'festive' || species[id].habitat === habitat),
+    (id) => {return collection[id] && (habitat === 'festive' || species[id].habitat === habitat)},
   );
   useEffect(() => {
     try {
@@ -122,12 +122,12 @@ export default function App() {
   useEffect(() => {
     const timer = setInterval(
       () =>
-        setCollection((prev) =>
-          Object.fromEntries(Object.entries(prev).map(([id, c]) => [id, advance(c, Date.now())])),
-        ),
+        {return setCollection((prev) =>
+          {return Object.fromEntries(Object.entries(prev).map(([id, c]) => {return [id, advance(c, Date.now())]}))},
+        )},
       60000,
     );
-    return () => clearInterval(timer);
+    return () => {return clearInterval(timer)};
   }, []);
   function resetGame() {
     if (
@@ -153,7 +153,7 @@ export default function App() {
     setHabitat('reef');
     setSelected('finn');
     setAudio({ enabled: true, music: 0.25, fx: 0.45 });
-    setResetVersion((v) => v + 1);
+    setResetVersion((v) => {return v + 1});
     setMessage('A fresh start! Welcome to your little ocean.');
   }
   function chooseHabitat(h: ChristmasBiome) {
@@ -162,7 +162,7 @@ export default function App() {
     setHabitat(h);
     setDiscovery(null);
     const first = speciesIds.find(
-      (id) => collection[id] && (h === 'festive' || species[id].habitat === h),
+      (id) => {return collection[id] && (h === 'festive' || species[id].habitat === h)},
     );
     if (first) setSelected(first);
     setMessage(h === 'festive' ? 'Welcome to Festive Lagoon!' : habitats[h].name);
@@ -171,8 +171,8 @@ export default function App() {
     if (!collection[id]) return;
     playSound(action);
     setSelected(id);
-    setCollection((prev) => ({ ...prev, [id]: care(prev[id]!, action) }));
-    setEffect((prev) => ({ action, id, seq: (prev?.seq ?? 0) + 1 }));
+    setCollection((prev) => {return { ...prev, [id]: care(prev[id]!, action) }});
+    setEffect((prev) => {return { action, id, seq: (prev?.seq ?? 0) + 1 }});
     setMessage(
       { feed: 'Yummy!', pet: 'Feeling loved!', clean: 'Sparkling clean!', play: 'That was fun!' }[
         action
@@ -182,7 +182,7 @@ export default function App() {
   function adopt(id: SpeciesId, name: string = species[id].name) {
     playSound('adopt');
     setCollection((prev) =>
-      prev[id] ? prev : { ...prev, [id]: { ...newCreature(), id, name, adoptedAt: Date.now() } },
+      {return prev[id] ? prev : { ...prev, [id]: { ...newCreature(), id, name, adoptedAt: Date.now() } }},
     );
     setHabitat(species[id].habitat);
     setSelected(id);
@@ -203,7 +203,7 @@ export default function App() {
       setBabies(true);
       if (delay > 0) {
         setHearts(true);
-        end = window.setTimeout(() => setHearts(false), 4000);
+        end = window.setTimeout(() => {return setHearts(false)}, 4000);
       }
     }, delay);
     return () => {
@@ -218,7 +218,7 @@ export default function App() {
     let turn = 0;
     const timer = window.setInterval(() => {
       const gifts = Array.from(document.querySelectorAll<HTMLElement>('.christmas-gift'));
-      const ids = visible.filter((id) => !paired || id !== 'nola');
+      const ids = visible.filter((id) => {return !paired || id !== 'nola'});
       if (!gifts.length || !ids.length) {
         setGiftChase(null);
         return;
@@ -229,9 +229,9 @@ export default function App() {
         point: { x: parseFloat(gift.style.left) + 2, y: parseFloat(gift.style.top) + 3 },
       });
     }, 2500);
-    return () => window.clearInterval(timer);
+    return () => {return window.clearInterval(timer)};
   }, [festive, visit.slot, habitat, game, discovery, visible.join(','), paired]);
-  const next = speciesIds.find((id) => !collection[id]);
+  const next = speciesIds.find((id) => {return !collection[id]});
   return (
     <main
       className="pixel"
@@ -252,7 +252,7 @@ export default function App() {
           aria-pressed={audio.enabled}
           onClick={() => {
             if (!audio.enabled) unlockAudio();
-            setAudio((a) => ({ ...a, enabled: !a.enabled }));
+            setAudio((a) => {return { ...a, enabled: !a.enabled }});
           }}
         >
           {audio.enabled ? 'Sound on' : 'Sound off'}
@@ -266,7 +266,7 @@ export default function App() {
             max="1"
             step=".05"
             value={audio.music}
-            onChange={(e) => setAudio((a) => ({ ...a, music: Number(e.target.value) }))}
+            onChange={(e) => {return setAudio((a) => {return { ...a, music: Number(e.target.value) }})}}
           />
         </label>
         <label>
@@ -278,21 +278,21 @@ export default function App() {
             max="1"
             step=".05"
             value={audio.fx}
-            onChange={(e) => setAudio((a) => ({ ...a, fx: Number(e.target.value) }))}
+            onChange={(e) => {return setAudio((a) => {return { ...a, fx: Number(e.target.value) }})}}
           />
         </label>
       </details>
       <nav className="habitats" aria-label="Habitats">
-        {(Object.keys(habitats) as Habitat[]).map((h) => (
-          <button key={h} aria-pressed={habitat === h} onClick={() => chooseHabitat(h)}>
+        {(Object.keys(habitats) as Habitat[]).map((h) => {return (
+          <button key={h} aria-pressed={habitat === h} onClick={() => {return chooseHabitat(h)}}>
             {habitats[h].name}
           </button>
-        ))}
+        )})}
         {festive && (
           <button
             className="festive-tab"
             aria-pressed={habitat === 'festive'}
-            onClick={() => chooseHabitat('festive')}
+            onClick={() => {return chooseHabitat('festive')}}
           >
             Festive Lagoon
           </button>
@@ -313,7 +313,7 @@ export default function App() {
             onGift={(id, kind) => {
               if (!collection[id]) return;
               setCollection((prev) =>
-                prev[id] ? { ...prev, [id]: giftReward(prev[id]!, kind) } : prev,
+                {return prev[id] ? { ...prev, [id]: giftReward(prev[id]!, kind) } : prev},
               );
               playSound('adopt');
               setMessage(
@@ -329,8 +329,8 @@ export default function App() {
           />
         )}
         {visible
-          .filter((id) => !paired || id !== 'nola')
-          .map((id, i) => (
+          .filter((id) => {return !paired || id !== 'nola'})
+          .map((id, i) => {return (
             <CreatureBehaviour
               key={id}
               id={id}
@@ -340,7 +340,7 @@ export default function App() {
               partner={id === 'bubbles' && paired ? collection.nola : undefined}
               babies={babies}
               hearts={hearts}
-              onPartnerPet={() => interact('pet', 'nola')}
+              onPartnerPet={() => {return interact('pet', 'nola')}}
               selected={selected === id}
               chaseId={
                 game === 'bubbles' ? chase?.id : !game && giftChase?.id === id ? id : undefined
@@ -361,25 +361,25 @@ export default function App() {
                   ? (effect ?? undefined)
                   : undefined
               }
-              onPet={() => interact('pet', id)}
+              onPet={() => {return interact('pet', id)}}
             />
-          ))}
+          )})}
         {game && !discovery && (
           <Playtime
             key={game}
             game={game}
             players={visible}
-            onChase={(id, point) => setChase({ id, point })}
+            onChase={(id, point) => {return setChase({ id, point })}}
             toy={toy}
             onToy={setToy}
             onReward={() => {
               playSound('play');
               setCollection((prev) =>
-                prev[selected] ? { ...prev, [selected]: care(prev[selected]!, 'play') } : prev,
+                {return prev[selected] ? { ...prev, [selected]: care(prev[selected]!, 'play') } : prev},
               );
               setMessage('Lovely playtime!');
             }}
-            onClose={() => setGame(null)}
+            onClose={() => {return setGame(null)}}
           />
         )}
         {!visible.length && <p className="empty-tank">A peaceful home for a new friend.</p>}
@@ -387,8 +387,8 @@ export default function App() {
           <Discovery
             key={discovery}
             id={discovery}
-            onAdopt={(name) => adopt(discovery, name)}
-            onClose={() => setDiscovery(null)}
+            onAdopt={(name) => {return adopt(discovery, name)}}
+            onClose={() => {return setDiscovery(null)}}
           />
         )}
       </div>
@@ -409,19 +409,19 @@ export default function App() {
                 value={creature.name}
                 onChange={(e) => {
                   const name = e.target.value;
-                  setCollection((prev) => ({ ...prev, [selected]: { ...prev[selected]!, name } }));
+                  setCollection((prev) => {return { ...prev, [selected]: { ...prev[selected]!, name } }});
                 }}
               />
             </label>
-            {(['health', 'nutrition', 'happiness'] as const).map((key) => (
+            {(['health', 'nutrition', 'happiness'] as const).map((key) => {return (
               <div className="stat" key={key}>
                 <label htmlFor={key}>{key === 'nutrition' ? 'Hunger' : key}</label>
                 <progress id={key} max={100} value={creature[key]} />
                 <span>{Math.round(creature[key])}%</span>
               </div>
-            ))}
+            )})}
             <div className="actions">
-              {(['feed', 'pet', 'clean', 'play'] as const).map((a) => (
+              {(['feed', 'pet', 'clean', 'play'] as const).map((a) => {return (
                 <button
                   key={a}
                   onClick={() => {
@@ -431,7 +431,7 @@ export default function App() {
                 >
                   {a}
                 </button>
-              ))}
+              )})}
             </div>
             <div className="actions">
               <button
@@ -458,7 +458,7 @@ export default function App() {
           Friends · {Object.keys(collection).length}/{speciesIds.length}
         </h2>
         <div className="collection">
-          {speciesIds.map((id) => (
+          {speciesIds.map((id) => {return (
             <button
               key={id}
               disabled={!collection[id]}
@@ -473,7 +473,7 @@ export default function App() {
               {collection[id] ? <img src={pixelSprite(id)} alt="" /> : <span>?</span>}
               <small>{collection[id]?.name ?? '???'}</small>
             </button>
-          ))}
+          )})}
         </div>
         {next && (
           <button
@@ -492,7 +492,7 @@ export default function App() {
         <details className="game-settings">
           <summary>Game settings</summary>
           {import.meta.env.DEV && (
-            <button aria-pressed={preview} onClick={() => setPreview((v) => !v)}>
+            <button aria-pressed={preview} onClick={() => {return setPreview((v) => {return !v})}}>
               Christmas preview {preview ? 'on' : 'off'}
             </button>
           )}

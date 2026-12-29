@@ -16,5 +16,5 @@ describe('gentle care', () => {
     expect(c.friendship).toBe(20);
   });
   it('handles clock reversal', () =>
-    expect(advance(newCreature(100), 0)).toEqual(newCreature(100)));
+    {return expect(advance(newCreature(100), 0)).toEqual(newCreature(100))});
 });

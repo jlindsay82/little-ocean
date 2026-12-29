@@ -77,7 +77,7 @@ const cache = new Map<SpeciesId, string[]>();
 export function animationFrames(id: SpeciesId): string[] {
   let frames = cache.get(id);
   if (!frames) {
-    frames = [0, 1, 2, 3].map((p) => frame(id, p));
+    frames = [0, 1, 2, 3].map((p) => {return frame(id, p)});
     cache.set(id, frames);
   }
   return frames;
@@ -157,7 +157,7 @@ export default function AnimatedCreature({
       timer = undefined;
       setPhase(0);
       if (!media.matches && !resting)
-        timer = window.setInterval(() => setPhase((p) => (p + 1) % 4), timing[id]);
+        timer = window.setInterval(() => {return setPhase((p) => {return (p + 1) % 4})}, timing[id]);
     }
     sync();
     media.addEventListener('change', sync);

@@ -87,10 +87,10 @@ export function daylight(date: Date): number {
 }
 export default function HabitatScene({ habitat }: { habitat: Habitat }) {
   const p = palettes[habitat];
-  const [light, setLight] = useState(() => daylight(new Date()));
+  const [light, setLight] = useState(() => {return daylight(new Date())});
   useEffect(() => {
-    const timer = window.setInterval(() => setLight(daylight(new Date())), 30000);
-    return () => window.clearInterval(timer);
+    const timer = window.setInterval(() => {return setLight(daylight(new Date()))}, 30000);
+    return () => {return window.clearInterval(timer)};
   }, []);
   return (
     <div
@@ -116,7 +116,7 @@ export default function HabitatScene({ habitat }: { habitat: Habitat }) {
           fill={p.shadow}
           opacity=".45"
         />
-        {Array.from({ length: 45 }, (_, i) => (
+        {Array.from({ length: 45 }, (_, i) => {return (
           <rect
             key={i}
             x={(i * 73 + 11) % 320}
@@ -126,7 +126,7 @@ export default function HabitatScene({ habitat }: { habitat: Habitat }) {
             fill={i % 2 ? p.shadow : '#fff1cc'}
             opacity=".55"
           />
-        ))}
+        )})}
         <Rock x={4} y={139} s={1.3} c={p.rock} e={p.edge} />
         <Rock x={270} y={141} s={1.4} c={p.rock} e={p.edge} />
         <Rock x={91} y={150} s={0.65} c={p.rock} e={p.edge} />
@@ -154,7 +154,7 @@ export default function HabitatScene({ habitat }: { habitat: Habitat }) {
           <>
             <Coral x={35} y={151} s={0.9} c={p.coral} />
             <Coral x={264} y={153} s={1.1} c={p.coral} />
-            {[45, 63, 275, 290].map((x, i) => (
+            {[45, 63, 275, 290].map((x, i) => {return (
               <rect
                 className="scene-glow"
                 key={x}
@@ -164,14 +164,14 @@ export default function HabitatScene({ habitat }: { habitat: Habitat }) {
                 height="3"
                 fill="#a9fff4"
               />
-            ))}
+            )})}
           </>
         )}
         <Plant x={0} y={155} s={1.5} c={p.plant} t={p.tip} />
         <Plant x={296} y={155} s={1.4} c={p.plant} t={p.tip} />
         <Plant x={75} y={153} s={0.6} c={p.plant} t={p.tip} />
       </svg>
-      {Array.from({ length: 12 }, (_, i) => (
+      {Array.from({ length: 12 }, (_, i) => {return (
         <i
           className="scene-bubble"
           key={i}
@@ -183,7 +183,7 @@ export default function HabitatScene({ habitat }: { habitat: Habitat }) {
             animationDuration: 9 + (i % 4) * 2 + 's',
           }}
         />
-      ))}
+      )})}
     </div>
   );
 }

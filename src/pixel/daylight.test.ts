@@ -12,6 +12,6 @@ describe('local aquarium lighting', () => {
     [20, 0.72],
     [23, 0.72],
   ])('at hour %s brightness is %s', (hour, expected) =>
-    expect(daylight(new Date(2026, 0, 1, hour))).toBeCloseTo(expected),
+    {return expect(daylight(new Date(2026, 0, 1, hour))).toBeCloseTo(expected)},
   );
 });

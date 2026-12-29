@@ -37,16 +37,16 @@ export function referenceSprite(id: Exclude<SpeciesId, 'finn' | 'nola'>): string
   const [palette, encoded] = data[id],
     colors = palette.split(','),
     rows = encoded.split('/');
-  const w = Math.max(...rows.map((r) => r.length)),
+  const w = Math.max(...rows.map((r) => {return r.length})),
     h = rows.length;
   const rects = rows
     .flatMap((row, y) =>
-      [...row].map((c, x) => {
+      {return [...row].map((c, x) => {
         const color = colors[parseInt(c, 16)];
         return color
           ? '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="#' + color + '"/>'
           : '';
-      }),
+      })},
     )
     .join('');
   const uri =

@@ -16,8 +16,8 @@ function createWindow() {
       autoplayPolicy: 'no-user-gesture-required',
     },
   });
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  win.webContents.on('will-navigate', (event) => event.preventDefault());
+  win.webContents.setWindowOpenHandler(() => {return { action: 'deny' }});
+  win.webContents.on('will-navigate', (event) => {return event.preventDefault()});
   win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
 }
 if (!app.requestSingleInstanceLock()) {
@@ -32,7 +32,7 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.whenReady().then(() => {
     session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) =>
-      callback(false),
+      {return callback(false)},
     );
     createWindow();
     app.on('activate', () => {
